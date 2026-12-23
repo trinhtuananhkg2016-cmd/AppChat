@@ -26,7 +26,8 @@
                                                            "UI_LuuLichSu_500Tin":  "appchat_hist_500",
                                                            "UI_Emoji_Pepe_Dong_2Tab":  "fmtCustomEmj",
                                                            "UI_DanhSach_ThanhVien_Online_Offline":  "openMemModal",
-                                                           "UI_Avatar_DongBo_Chat_Va_DanhBa":  "_applyAllAvatars"
+                                                           "UI_Avatar_DongBo_Chat_Va_DanhBa":  "_applyAllAvatars",
+                                                           "UI_ThongBao_TinNhan_Chuan_ZaloWeb":  "triggerNotif"
                                                        },
                                "Cam_Code_Cu_Xung_Dot":  [
                                                             "appchatARGMU",

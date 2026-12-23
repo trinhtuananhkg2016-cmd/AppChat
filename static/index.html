@@ -293,6 +293,89 @@ setInterval(()=>{
   _applyAllAvatars();
 },900);
 </script>
+<script id="zaloNotifJs">
+(function(){
+  let unread = 0, origTitle = document.title || 'AppChat', readyAt = Date.now() + 2500;
+  const isOn = () => localStorage.getItem('appchat_notif') !== '0';
+
+  function playTing(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.18, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.28);
+    }catch(e){}
+  }
+
+  function syncBtn(){
+    const btn = document.getElementById('btnClrHist');
+    if(!btn) return;
+    const on = isOn();
+    btn.textContent = on ? '🔔 Thông báo tin nhắn: Đang bật' : '🔕 Thông báo tin nhắn: Đang tắt';
+    btn.style.background = on ? '#00a884' : '#e2e8f0';
+    btn.style.color = on ? '#ffffff' : '#334155';
+  }
+
+  function triggerNotif(m){
+    if(!isOn() || Date.now() < readyAt) return;
+    const myNm = (JSON.parse(localStorage.getItem('appchat_cfg')||'{}').name || '').trim().toLowerCase();
+    if(myNm && (m.name||'').trim().toLowerCase() === myNm) return;
+    playTing();
+    if(document.hidden){
+      unread++;
+      document.title = `(${unread}) ${m.name || 'Tin nhắn mới'} - ${origTitle}`;
+      if('Notification' in window && Notification.permission === 'granted'){
+        const body = m.media ? '📷 Đã gửi ảnh/video' : (m.tr || m.orig || 'Tin nhắn mới');
+        const n = new Notification(m.name || 'AppChat', { body, icon: m.avatar || '/static/icon-192.png', tag: 'appchat-msg' });
+        n.onclick = () => { window.focus(); n.close(); };
+      }
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if(!document.hidden){ unread = 0; document.title = origTitle; }
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const oldBtn = document.getElementById('btnClrHist');
+    if(oldBtn){
+      const newBtn = oldBtn.cloneNode(true);
+      oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+      newBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const next = !isOn();
+        localStorage.setItem('appchat_notif', next ? '1' : '0');
+        if(next){
+          if('Notification' in window && Notification.permission === 'default'){
+            try{ await Notification.requestPermission(); }catch(err){}
+          }
+          playTing();
+        }
+        syncBtn();
+      });
+      syncBtn();
+    }
+  });
+
+  const origWS = window.WebSocket;
+  window.WebSocket = function(u, pr){
+    const ws = pr ? new origWS(u, pr) : new origWS(u);
+    ws.addEventListener('message', ev => {
+      try{
+        const d = JSON.parse(ev.data);
+        if(d && !d.sys && (d.orig || d.tr || d.media)) triggerNotif(d);
+      }catch(e){}
+    });
+    return ws;
+  };
+  window.WebSocket.prototype = origWS.prototype;
+})();
+</script>
 </body></html>
 
 

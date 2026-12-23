@@ -503,6 +503,83 @@ async function _regWebPush(){
 }
 window.addEventListener('load', () => setTimeout(_regWebPush, 1800));
 </script>
+<style id="profileCardCss">
+.sender{color:#0f172a!important;cursor:pointer}
+.sender:hover{text-decoration:underline}
+.mention-hi{background:rgba(0,104,255,.12)!important;color:#0068ff!important;padding:1px 5px;border-radius:5px;font-weight:700}
+#uCardModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10000;align-items:center;justify-content:center;padding:14px}
+#uCardModal.show{display:flex}
+.uc-box{background:#fff;color:#0f172a;width:100%;max-width:380px;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.uc-cover{height:92px;background:linear-gradient(135deg,#0284c7,#00a884);position:relative}
+.uc-close{position:absolute;top:10px;right:12px;background:rgba(0,0,0,.35);color:#fff;border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:15px}
+.uc-top{padding:0 18px 14px;display:flex;align-items:flex-end;gap:12px;margin-top:-34px;position:relative}
+.uc-av{width:68px;height:68px;border-radius:50%;border:3px solid #fff;background:#00a884;color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.uc-info{padding:12px 18px 18px;border-top:1px solid #e2e8f0;font-size:13.5px}
+.uc-row{display:flex;padding:6px 0;border-bottom:1px dashed #f1f5f9}
+.uc-lbl{width:115px;color:#64748b;flex-shrink:0}
+.uc-val{flex:1;font-weight:500;color:#0f172a}
+</style>
+<div id="uCardModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="uc-box">
+    <div class="uc-cover"><button class="uc-close" onclick="document.getElementById('uCardModal').classList.remove('show')">✕</button></div>
+    <div class="uc-top">
+      <div class="uc-av" id="ucAv">?</div>
+      <div style="flex:1;padding-bottom:4px">
+        <div id="ucName" style="font-size:18px;font-weight:700"></div>
+        <div id="ucSt" style="font-size:12px;color:#64748b"></div>
+      </div>
+      <button id="ucTagBtn" style="background:#e0f2fe;color:#0068ff;border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">@Tag</button>
+    </div>
+    <div class="uc-info">
+      <div style="font-weight:700;margin-bottom:6px;color:#334155">Thông tin cá nhân</div>
+      <div class="uc-row"><span class="uc-lbl">Nhân vật / Class</span><span class="uc-val" id="ucChar">-</span></div>
+      <div class="uc-row"><span class="uc-lbl">Giới tính</span><span class="uc-val" id="ucGen">-</span></div>
+      <div class="uc-row"><span class="uc-lbl">Ngày sinh</span><span class="uc-val" id="ucDob">-</span></div>
+      <div class="uc-row" style="border:none"><span class="uc-lbl">Giới thiệu</span><span class="uc-val" id="ucBio">-</span></div>
+    </div>
+  </div>
+</div>
+<script id="uCardJs">
+function openUserCard(name){
+  const nm = (name||'').replace(/★|☆/g,'').trim();
+  if(!nm) return;
+  const u = (window._ALL_MEMBERS||[]).find(x=>(x.name||'').toLowerCase()===nm.toLowerCase()) || {name:nm};
+  document.getElementById('ucName').textContent = u.name || nm;
+  document.getElementById('ucSt').textContent = u.online ? '🟢 Đang trực tuyến' : '⚪ Ngoại tuyến';
+  document.getElementById('ucChar').textContent = u.char || 'Chưa cập nhật';
+  document.getElementById('ucGen').textContent = u.gender || 'Chưa cập nhật';
+  document.getElementById('ucDob').textContent = u.dob || 'Chưa cập nhật';
+  document.getElementById('ucBio').textContent = u.bio || 'Chưa có giới thiệu';
+  const avEl = document.getElementById('ucAv');
+  avEl.innerHTML = u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover">` : (u.name||nm).charAt(0).toUpperCase();
+  document.getElementById('ucTagBtn').onclick = () => {
+    document.getElementById('uCardModal').classList.remove('show');
+    const inp = document.getElementById('inp');
+    if(inp){ inp.value = (inp.value ? inp.value + ' ' : '') + '@' + (u.name||nm) + ' '; inp.focus(); }
+  };
+  document.getElementById('uCardModal').classList.add('show');
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('.sender, .msg-av, .mem-info, .mem-av-wrap');
+  if(!s) return;
+  const row = s.closest('.msg-av-row, .msg, .mem-row');
+  const nm = row?.querySelector('.sender, .mem-name')?.textContent || row?.dataset?.sender || '';
+  if(nm) openUserCard(nm);
+});
+// Dong bo dob, gender, bio khi luu ho so & ep cap nhat Service Worker Push
+(function(){
+  const oldSync = window._syncMeNow;
+  window._syncMeNow = function(){
+    if(oldSync) oldSync();
+    try{
+      const pf = JSON.parse(localStorage.getItem('appchat_prof')||'{}'), c = JSON.parse(localStorage.getItem('appchat_cfg')||'{}'), em = localStorage.getItem('appchat_g_email')||'';
+      const payload = {sys:'hello', email:em, name:pf.name||c.name||(em?em.split('@')[0]:''), avatar:_getMyAv(), char:pf.char||document.getElementById('pChar')?.value||'', dob:pf.dob||document.getElementById('pDob')?.value||'', gender:pf.gender||document.getElementById('pGen')?.value||'', bio:pf.bio||document.getElementById('pBio')?.value||''};
+      if(window._activeWS && window._activeWS.readyState===1) window._activeWS.send(JSON.stringify(payload));
+    }catch(e){}
+  };
+  if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); }
+})();
+</script>
 </body></html>
 
 

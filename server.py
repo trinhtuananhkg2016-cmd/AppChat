@@ -35,19 +35,35 @@ def _send_web_push(msg_data):
     payload = json.dumps({"title": msg_data.get("name") or "AppChat ARGMU", "body": body[:120], "icon": msg_data.get("avatar") or "/static/icon-192.png"}, ensure_ascii=False)
     dead = []
     for ep, info in list(SUBS.items()):
-        if sender and info.get("name", "").strip().lower() == sender:
-            continue
+        if msg_data.get("_ep") and ep == msg_data.get("_ep"): continue
         try:
             webpush(subscription_info=info["sub"], data=payload, vapid_private_key=VAPID["priv"], vapid_claims={"sub": "mailto:trinhtuananhkg2016@gmail.com"}, ttl=3600)
         except Exception as ex:
             if "410" in str(ex) or "404" in str(ex): dead.append(ep)
     if dead:
         for k in dead: SUBS.pop(k, None)
-        try: json.dump(SUBS, open(SUBS_FILE, "w", encoding="utf-8"))
+        try: json.dump(SUBS, open(SUBS_FILE, "w", encoding="utf-8")); threading.Thread(target=_sync_gh_file, args=(SUBS_FILE, SUBS), daemon=True).start()
         except Exception: pass
 CLIENTS = {}
 _LOCK = threading.Lock()
 
+def _sync_gh_file(fn, data_obj):
+    tok = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not tok: return
+    repo = os.environ.get("GITHUB_REPO", "trinhtuananhkg2016-cmd/AppChat").strip()
+    url = f"https://github.com{repo}/contents/{fn}"
+    hdr = {"Authorization": f"Bearer {tok}", "User-Agent": "AppChat"}
+    with _LOCK:
+        try:
+            sha = None
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=10) as r:
+                    sha = json.loads(r.read().decode()).get("sha")
+            except Exception: pass
+            body = {"message": f"chore: sync {fn}", "content": base64.b64encode(json.dumps(data_obj, ensure_ascii=False).encode()).decode()}
+            if sha: body["sha"] = sha
+            urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(body).encode(), headers={**hdr, "Content-Type": "application/json"}, method="PUT"), timeout=10).close()
+        except Exception: pass
 def _sync_gh():
     tok = os.environ.get("GITHUB_TOKEN", "").strip()
     if not tok:
@@ -109,7 +125,7 @@ def get_member_list():
             "uid": k,
             "name": v.get("name") or "Thành viên",
             "avatar": v.get("avatar") or "",
-            "char": v.get("char") or "",
+            "char": v.get("char") or "", "dob": v.get("dob") or "", "gender": v.get("gender") or "", "bio": v.get("bio") or "",
             "online": k in on_u,
             "last_seen": v.get("last_seen", 0)
         })
@@ -160,7 +176,7 @@ async def save_push_sub(d: dict):
     sub = d.get("sub")
     if sub and sub.get("endpoint"):
         SUBS[sub["endpoint"]] = {"sub": sub, "name": d.get("name") or ""}
-        try: json.dump(SUBS, open(SUBS_FILE, "w", encoding="utf-8"))
+        try: json.dump(SUBS, open(SUBS_FILE, "w", encoding="utf-8")); threading.Thread(target=_sync_gh_file, args=(SUBS_FILE, SUBS), daemon=True).start()
         except Exception: pass
     return {"ok": True}
 
@@ -198,10 +214,10 @@ async def ws_chat(ws: WebSocket):
                         "uid": u,
                         "name": (d.get("name") or o.get("name") or u.split("@")[0]).strip(),
                         "avatar": (d.get("avatar") or o.get("avatar") or "").strip(),
-                        "char": (d.get("char") or o.get("char") or "").strip(),
+                        "char": (d.get("char") or o.get("char") or "").strip(), "dob": (d.get("dob") or o.get("dob") or "").strip(), "gender": (d.get("gender") or o.get("gender") or "").strip(), "bio": (d.get("bio") or o.get("bio") or "").strip(),
                         "last_seen": int(time.time())
                     }
-                    chg = (u not in MEMBERS or any(o.get(k) != nr[k] for k in ("name", "avatar", "char")))
+                    chg = (u not in MEMBERS or any(o.get(k) != nr[k] for k in ("name", "avatar", "char", "dob", "gender", "bio")))
                     is_bot = (not u or "robottest" in u or nr["name"].strip().lower() in ("", "khách", "robottest"))
                     if not is_bot:
                         MEMBERS[u] = nr

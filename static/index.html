@@ -360,9 +360,9 @@ setInterval(()=>{
           }
           
         }
-        syncBtn(); if(isOn()) _regWebPush(); new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); if(isOn()) _regWebPush(); }).observe(newBtn,{childList:true,characterData:true,subtree:true});
+        syncBtn(); if(isOn()){ _regWebPush().then(()=>fetch('/api/push_test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{})); } new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); if(isOn()){ _regWebPush().then(()=>fetch('/api/push_test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{})); } }).observe(newBtn,{childList:true,characterData:true,subtree:true});
       });
-      syncBtn(); if(isOn()) _regWebPush(); new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); if(isOn()) _regWebPush(); }).observe(newBtn,{childList:true,characterData:true,subtree:true});
+      syncBtn(); if(isOn()){ _regWebPush().then(()=>fetch('/api/push_test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{})); } new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); if(isOn()){ _regWebPush().then(()=>fetch('/api/push_test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{})); } }).observe(newBtn,{childList:true,characterData:true,subtree:true});
     }
   });
 

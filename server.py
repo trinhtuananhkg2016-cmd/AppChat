@@ -32,7 +32,7 @@ SUBS = json.load(open(SUBS_FILE, encoding="utf-8")) if os.path.exists(SUBS_FILE)
 def _send_web_push(msg_data):
     sender = (msg_data.get("name") or "").strip().lower()
     body = "📷 Đã gửi ảnh/video" if msg_data.get("media") else (msg_data.get("tr") or msg_data.get("orig") or "Tin nhắn mới")
-    payload = json.dumps({"title": msg_data.get("name") or "AppChat ARGMU", "body": body[:120], "icon": msg_data.get("avatar") or "/static/icon-192.png"}, ensure_ascii=False)
+    payload = json.dumps({"title": msg_data.get("name") or "AppChat ARGMU", "body": body[:120], "icon": "/static/icon-192.png"}, ensure_ascii=False)
     dead = []
     for ep, info in list(SUBS.items()):
         if msg_data.get("_ep") and ep == msg_data.get("_ep"): continue
@@ -179,6 +179,11 @@ async def save_push_sub(d: dict):
         try: json.dump(SUBS, open(SUBS_FILE, "w", encoding="utf-8")); threading.Thread(target=_sync_gh_file, args=(SUBS_FILE, SUBS), daemon=True).start()
         except Exception: pass
     return {"ok": True}
+
+@app.post("/api/push_test")
+async def push_test(d: dict):
+    _send_web_push({"name": "AppChat Test", "tr": "Thông báo chạy ngầm đã hoạt động chuẩn!"})
+    return {"ok": True, "subs": len(SUBS)}
 
 @app.get("/ping")
 async def ping():

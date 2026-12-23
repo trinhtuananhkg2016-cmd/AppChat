@@ -50,7 +50,7 @@ async def ws_chat(ws: WebSocket):
         if ws in CLIENTS: CLIENTS.remove(ws)
         await broadcast_online()
 CFG_FILE = "admin_cfg.json"
-ADMIN_CFG = json.load(open(CFG_FILE, encoding="utf-8")) if os.path.exists(CFG_FILE) else {"key_url": "https://google.com"}
+ADMIN_CFG = json.load(open(CFG_FILE, encoding="utf-8")) if os.path.exists(CFG_FILE) else {"key_url": "https://aistudio.google.com/app/apikey"}
 
 @app.get("/api/cfg")
 async def get_cfg(): return ADMIN_CFG

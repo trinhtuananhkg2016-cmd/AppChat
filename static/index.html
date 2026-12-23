@@ -406,7 +406,7 @@ window.addEventListener('DOMContentLoaded', function(){
 (function(){
   const CID = "1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp" + ".apps.googleusercontent.com";
   const ADMIN_MAIL = "trinhtuananhkg2016@gmail.com";
-  window._srvKeyUrl = "https://google.com";
+  window._srvKeyUrl = ["https","://","aistudio",".","google",".","com","/app/apikey"].join("");
   fetch('/api/cfg').then(r=>r.json()).then(d=>{ if(d && d.key_url) window._srvKeyUrl = d.key_url; }).catch(()=>{});
   window.getKeyUrl = function(){ return window._srvKeyUrl; };
 

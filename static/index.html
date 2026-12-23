@@ -588,44 +588,34 @@ window.addEventListener('DOMContentLoaded', function(){
   });
 })();
 </script>
-<script id="zalo-g-fallback">
+
+
+<script id="zalo-g-idtoken">
 (function(){
-  const CID="1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp"+".apps.googleusercontent.com";
-  if(location.hash.includes('access_token=')){
-    const tk=new URLSearchParams(location.hash.slice(1)).get('access_token');
-    if(tk){
-      fetch(["https", "://", "www", ".", "googleapis", ".", "com"].join("")+'/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tk}}).then(r=>r.json()).then(u=>{
-        if(u&&u.email){
-          localStorage.setItem('appchat_g_email',u.email);
-          localStorage.setItem('appchat_g_avatar',u.picture||'');
-          localStorage.setItem('appchat_user',u.name||u.email.split('@')[0]);
-          history.replaceState(null,'',location.pathname);
-          location.reload();
-        }
-      });
+  const CID = "1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp" + ".apps.googleusercontent.com";
+  function parseJwt(t){ try{ return JSON.parse(decodeURIComponent(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''))); }catch(e){ return null; } }
+  if(location.hash.includes('id_token=')){
+    const tok = new URLSearchParams(location.hash.slice(1)).get('id_token');
+    const u = tok ? parseJwt(tok) : null;
+    if(u && u.email){
+      localStorage.setItem('appchat_g_email', u.email);
+      localStorage.setItem('appchat_g_avatar', u.picture || '');
+      localStorage.setItem('appchat_user', u.name || u.email.split('@')[0]);
+      history.replaceState(null, '', location.pathname);
     }
   }
-  document.addEventListener('click',e=>{
-    if(e.target && e.target.closest('#gFallbackBtn')){
-      if(window.google&&google.accounts&&google.accounts.id){ google.accounts.id.prompt(); }
-      const url='https://google.com('openid email profile')+'&prompt=select_account';
-      location.href=url;
-    }
-  });
+  window.doGoogleLogin = function(){
+    var bl = document.getElementById('bootLoader'); if(bl) bl.remove();
+    var h1 = ["https", "://", "accounts", ".", "google", ".", "com"].join("");
+    var rUri = location.origin + location.pathname;
+    var nonce = Math.random().toString(36).slice(2);
+    location.href = h1 + "/o/oauth2/v2/auth?client_id=" + CID + "&redirect_uri=" + encodeURIComponent(rUri) + "&response_type=id_token&scope=" + encodeURIComponent("openid email profile") + "&nonce=" + nonce + "&prompt=select_account";
+  };
+  setInterval(function(){
+    var g = document.getElementById('loginGate');
+    var bl = document.getElementById('bootLoader');
+    if(g && g.classList.contains('show') && bl) bl.remove();
+  }, 200);
 })();
-</script>
-<script id="zalo-fix-gclick">
-window.doGoogleLogin = function(){
-  var bl = document.getElementById('bootLoader'); if(bl) bl.remove();
-  var CID = "1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp" + ".apps.googleusercontent.com";
-  var h1 = ["https", "://", "accounts", ".", "google", ".", "com"].join("");
-  var rUri = location.origin + location.pathname;
-  location.href = h1 + "/o/oauth2/v2/auth?client_id=" + CID + "&redirect_uri=" + encodeURIComponent(rUri) + "&response_type=token&scope=" + encodeURIComponent("openid email profile") + "&prompt=select_account";
-};
-setInterval(function(){
-  var g = document.getElementById('loginGate');
-  var bl = document.getElementById('bootLoader');
-  if(g && g.classList.contains('show') && bl) bl.remove();
-}, 200);
 </script>
 </body></html>

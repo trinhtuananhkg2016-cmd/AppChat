@@ -172,6 +172,22 @@ header button:last-of-type, .hdr button:last-of-type, #hdr button:last-of-type, 
   display: none !important;
 }
 </style>
+<style id="zalo-center-header">
+header, .hdr, #hdr, .top, #topBar {
+  position: relative !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 54px !important;
+}
+#topAvBtn {
+  position: absolute !important;
+  left: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  margin: 0 !important;
+}
+</style>
 </head><body>
 <header><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div>
 <button class="btn-ic" onclick="openCfg()" title="Cài đặt">⚙️</button></header>
@@ -542,7 +558,12 @@ window.addEventListener('DOMContentLoaded', function(){
           <div class="avd-item avd-out" id="avGoOut">${es()?'Cerrar sesión':'Đăng xuất'}</div>`;
         drop.classList.toggle('show');
         document.getElementById('avGoProf').onclick=()=>{drop.classList.remove('show');openProf();};
-        document.getElementById('avGoSet').onclick=()=>{drop.classList.remove('show');const md=document.querySelector('#cfgModal,.modal,[id*="cfg"]');if(md)md.style.setProperty('display','flex','important');};
+        document.getElementById('avGoSet').onclick=()=>{
+  drop.classList.remove('show');
+  if(typeof window.openCfg==='function') return window.openCfg();
+  const h=Array.from(document.querySelectorAll('h1,h2,h3,div,span')).find(e=>!e.children.length&&/Cấu hình AppChat|Configuración de AppChat/i.test(e.textContent));
+  if(h){ let p=h.parentElement; while(p&&p!==document.body){ if(getComputedStyle(p).position==='fixed'||p.id||p.className){ p.style.setProperty('display','flex','important'); p.classList.add('show','open'); } p=p.parentElement; } }
+};
         if(isAdm) document.getElementById('avGoAdm').onclick=()=>{drop.classList.remove('show');const nu=prompt('Link lấy Key mới:',window.getKeyUrl());if(nu&&nu.trim())fetch('/api/cfg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:ADMIN_M,key_url:nu.trim()})}).then(r=>r.json()).then(d=>{if(d.ok){window._srvKeyUrl=d.cfg.key_url;alert('✅ Đã lưu!');}});};
         document.getElementById('avGoOut').onclick=()=>{if(window.google&&google.accounts)try{google.accounts.id.disableAutoSelect();}catch(e){}['appchat_g_email','appchat_g_avatar','appchat_user','username'].forEach(k=>localStorage.removeItem(k));location.reload();};
       };

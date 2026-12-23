@@ -269,4 +269,28 @@ setInterval(function(){
   });
 })();
 </script>
+<script id="zalo-big-emoji">
+(function(){
+  const reEmj = /^(?:\p{Extended_Pictographic}|️|‍|\s){1,12}$/u;
+  function boostEmoji(){
+    document.querySelectorAll('.msg, .bubble').forEach(b => {
+      if(b.dataset.emjChecked) return;
+      b.dataset.emjChecked = '1';
+      b.querySelectorAll('div, p, span').forEach(el => {
+        if(el.children.length === 0){
+          const txt = el.textContent.trim();
+          if(txt && !/[a-zA-Z0-9À-ỹ]/.test(txt) && reEmj.test(txt) && [...txt.replace(/\s/g,'')].length <= 4){
+            el.style.setProperty('font-size', '38px', 'important');
+            el.style.setProperty('line-height', '1.2', 'important');
+            el.style.setProperty('display', 'block', 'important');
+            el.style.setProperty('text-align', 'center', 'important');
+            el.style.setProperty('padding', '4px 6px', 'important');
+          }
+        }
+      });
+    });
+  }
+  setInterval(boostEmoji, 300);
+})();
+</script>
 </body></html>

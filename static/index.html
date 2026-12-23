@@ -108,6 +108,21 @@ input[value="nc8qmax0"],input[value="appchat"],#cloudName,#uploadPreset,#cname,#
   background:linear-gradient(135deg,#0068ff,#004bb5)!important;color:#ffffff!important;border:none!important;font-weight:700!important;
 }
 </style>
+<style id="zalo-key-modal-css">
+#btnOpenKey{width:100%;padding:11px 14px;margin:6px 0;border-radius:10px;border:1.5px solid #0052cc;background:#eff6ff;color:#0052cc;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+#btnOpenKey:hover{background:#dbeafe}
+#keyPop{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:100000;display:none;align-items:center;justify-content:center;padding:16px}
+#keyPop.show{display:flex}
+.kp-card{background:#fff;color:#0f172a;width:100%;max-width:380px;border-radius:16px;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,.25);border:1px solid #cbd5e1}
+.kp-title{font-size:17px;font-weight:700;color:#0052cc;margin-bottom:10px}
+.kp-guide{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:#334155;margin-bottom:12px}
+.kp-link{display:inline-block;margin-top:6px;padding:6px 12px;background:#0068ff;color:#fff!important;text-decoration:none;border-radius:8px;font-weight:600;font-size:13px}
+#kpInput{width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #0052cc!important;border-radius:10px!important;background:#fff!important;color:#0f172a!important;font-size:14px;margin-bottom:14px}
+.kp-acts{display:flex;gap:10px}
+.kp-acts button{flex:1;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;border:none}
+#kpCancel{background:#e2e8f0;color:#334155}
+#kpOk{background:#0052cc;color:#fff}
+</style>
 </head><body>
 <header><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div>
 <button class="btn-ic" onclick="openCfg()" title="Cài đặt">⚙️</button></header>
@@ -210,5 +225,48 @@ setInterval(function(){
     }
   });
 }, 250);
+</script>
+<script id="zalo-key-modal-js">
+(function(){
+  const KT={
+    vi:{btn0:"🔑 Cài đặt Key Gemini (Chưa có)",btn1:"🔑 Key Gemini cá nhân (Đã lưu ✅)",title:"🔑 Thiết lập Key Gemini Miễn Phí",guide:"<b>Hướng dẫn lấy Key trong 30 giây:</b><br>1. Bấm nút xanh bên dưới để mở Google AI Studio.<br>2. Đăng nhập Gmail → bấm <b>Create API key</b>.<br>3. Copy mã bắt đầu bằng <code>AIza...</code> và dán vào ô dưới:",link:"🌐 Mở trang lấy Key Google AI Studio",ph:"Dán mã Key Gemini (AIza...) vào đây...",ok:"Xác nhận",cancel:"Hủy"},
+    es:{btn0:"🔑 Configurar Clave Gemini (Vacío)",btn1:"🔑 Clave Gemini personal (Guardada ✅)",title:"🔑 Configurar Clave Gemini Gratis",guide:"<b>Cómo obtener tu clave en 30 segundos:</b><br>1. Toca el botón azul para abrir Google AI Studio.<br>2. Inicia sesión con Gmail → toca <b>Create API key</b>.<br>3. Copia el código (<code>AIza...</code>) y pégalo abajo:",link:"🌐 Abrir Google AI Studio (Obtener Clave)",ph:"Pega tu clave Gemini (AIza...) aquí...",ok:"Confirmar",cancel:"Cancelar"}
+  };
+  const gl=()=>((localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i)?'es':'vi');
+  function findOrigKeyInp(){
+    return Array.from(document.querySelectorAll('input')).find(i=>/key|gemini|clave/i.test((i.id||'')+(i.placeholder||'')) && i.id!=='kpInput');
+  }
+  function syncKeyUI(){
+    const orig=findOrigKeyInp(); if(!orig) return;
+    orig.style.setProperty('display','none','important');
+    let btn=document.getElementById('btnOpenKey');
+    if(!btn){
+      btn=document.createElement('button'); btn.type='button'; btn.id='btnOpenKey';
+      orig.parentNode.insertBefore(btn,orig);
+      btn.onclick=()=>{
+        const t=KT[gl()];
+        document.getElementById('kpTitle').textContent=t.title;
+        document.getElementById('kpGuide').innerHTML=t.guide+'<br><a class="kp-link" href="https://google.com" target="_blank" rel="noopener">'+t.link+'</a>';
+        const inp=document.getElementById('kpInput'); inp.placeholder=t.ph; inp.value=orig.value||'';
+        document.getElementById('kpOk').textContent=t.ok; document.getElementById('kpCancel').textContent=t.cancel;
+        document.getElementById('keyPop').classList.add('show');
+      };
+    }
+    const t=KT[gl()];
+    btn.textContent=(orig.value&&orig.value.trim().length>10)?t.btn1:t.btn0;
+  }
+  window.addEventListener('DOMContentLoaded',()=>{
+    const pop=document.createElement('div'); pop.id='keyPop';
+    pop.innerHTML='<div class="kp-card"><div class="kp-title" id="kpTitle"></div><div class="kp-guide" id="kpGuide"></div><input id="kpInput" type="text" autocomplete="off"><div class="kp-acts"><button type="button" id="kpCancel"></button><button type="button" id="kpOk"></button></div></div>';
+    document.body.appendChild(pop);
+    document.getElementById('kpCancel').onclick=()=>pop.classList.remove('show');
+    document.getElementById('kpOk').onclick=()=>{
+      const orig=findOrigKeyInp(), val=document.getElementById('kpInput').value.trim();
+      if(orig){ orig.value=val; orig.dispatchEvent(new Event('input',{bubbles:true})); orig.dispatchEvent(new Event('change',{bubbles:true})); }
+      pop.classList.remove('show'); syncKeyUI();
+    };
+    setInterval(syncKeyUI,300);
+  });
+})();
 </script>
 </body></html>

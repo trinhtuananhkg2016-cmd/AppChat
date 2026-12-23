@@ -113,7 +113,7 @@ async def api_members():
 
 @app.get("/.well-known/assetlinks.json")
 async def assetlinks():
-    return [{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "com.onrender.appchat_vct4.twa", "sha256_cert_fingerprints": ["BE:5F:8A:FE:1A:C5:67:DF:A3:CA:D2:A5:70:DE:41:1F:05:47:CA:88:B5:AA:92:09:6D:11:17:21:B1:73:96:33", "F2:E5:1C:C1:4A:13:5B:8D:8E:26:D1:03:C9:C4:3D:01:9F:22:22:50:2F:AF:38:2B:2F:73:A1:31:D8:E2:A4:9C"]}}]
+    return [{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "com.onrender.appchat_vct4.twa", "sha256_cert_fingerprints": ["59:22:16:F3:2C:89:20:85:32:DD:CA:0A:A5:37:9A:A9:9C:FA:9B:57:75:7E:02:21:1F:20:42:96:C2:69:F0:FB", "BE:5F:8A:FE:1A:C5:67:DF:A3:CA:D2:A5:70:DE:41:1F:05:47:CA:88:B5:AA:92:09:6D:11:17:21:B1:73:96:33", "F2:E5:1C:C1:4A:13:5B:8D:8E:26:D1:03:C9:C4:3D:01:9F:22:22:50:2F:AF:38:2B:2F:73:A1:31:D8:E2:A4:9C"]}}]
 
 @app.get("/ping")
 async def ping():

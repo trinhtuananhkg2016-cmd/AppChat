@@ -1,6 +1,6 @@
 import ast, builtins, json, os, sys
 from datetime import datetime
-base = r"D:\AppChat"; loi = []
+base = r"D:\AppChat"; os.chdir(base); loi = []
 spec = json.load(open(os.path.join(base, "Tính năng AppChat.json"), encoding="utf-8"))
 for fn, cfg in spec.items():
     if fn == "Kich_Ban_Gia_Lap_Bat_Buoc": continue

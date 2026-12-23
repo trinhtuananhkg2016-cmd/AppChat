@@ -600,6 +600,37 @@ document.addEventListener('click', e => {
   if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); }
 })();
 </script>
+<script id="pushForceV3">
+window._regWebPush = async function(forceAsk){
+  const btn = document.getElementById('btnClrHist');
+  try{
+    if(localStorage.getItem('appchat_notif')==='0') return;
+    if(!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)){
+      if(btn && forceAsk) btn.textContent = '?? Thi?t b? ch?a h? tr? Push'; return;
+    }
+    let perm = Notification.permission;
+    if(perm !== 'granted') perm = await Notification.requestPermission();
+    if(perm !== 'granted'){
+      if(btn && forceAsk) btn.textContent = '?? Tr?nh duy?t ?ang ch?n quy?n Th?ng b?o'; return;
+    }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub){
+      const r = await fetch('/api/vapid_pub').then(x=>x.json());
+      const pad = '='.repeat((4 - r.pub.length % 4) % 4);
+      const raw = atob((r.pub + pad).replace(/-/g,'+').replace(/_/g,'/'));
+      const key = new Uint8Array([...raw].map(c=>c.charCodeAt(0)));
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    }
+    const nm = (JSON.parse(localStorage.getItem('appchat_cfg')||'{}').name || '').trim();
+    await fetch('/api/push_sub', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sub, name: nm }) });
+    if(forceAsk){
+      await fetch('/api/push_test', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+      if(btn) btn.textContent = '?? Th?ng b?o: ?? k?ch ho?t chu?n!';
+    }
+  }catch(e){ if(btn && forceAsk) btn.textContent = '?? L?i Push: ' + (e.message||e); }
+};
+</script>
 </body></html>
 
 

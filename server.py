@@ -51,7 +51,7 @@ def _sync_gh_file(fn, data_obj):
     tok = os.environ.get("GITHUB_TOKEN", "").strip()
     if not tok: return
     repo = os.environ.get("GITHUB_REPO", "trinhtuananhkg2016-cmd/AppChat").strip()
-    url = f"https://https://github.com{repo}/contents/{fn}"
+    url = f"https://https://https://github.com{repo}/contents/{fn}"
     hdr = {"Authorization": f"Bearer {tok}", "User-Agent": "AppChat"}
     with _LOCK:
         try:
@@ -69,7 +69,7 @@ def _sync_gh():
     if not tok:
         return
     repo = os.environ.get("GITHUB_REPO", "trinhtuananhkg2016-cmd/AppChat").strip()
-    url = f"https://https://github.com{repo}/contents/{MEM_FILE}"
+    url = f"https://https://https://github.com{repo}/contents/{MEM_FILE}"
     hdr = {"Authorization": f"Bearer {tok}", "User-Agent": "AppChat"}
     with _LOCK:
         try:

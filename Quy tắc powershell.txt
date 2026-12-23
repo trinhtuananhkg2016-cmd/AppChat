@@ -17,10 +17,10 @@
 - BẮT BUỘC KHI THÊM TÍNH NĂNG MỚI: Mỗi lần thêm bất kỳ tính năng mới nào, phải cập nhật đồng thời từ khóa vào 'Tính năng AppChat.json' VÀ bổ sung kịch bản chuột bấm/gõ thử thực tế cho Robot trình duyệt thật trong 'kiem_tra.py' (để kiểm tra cả cũ lẫn mới).
 
 3. DANH SÁCH FILE HIỆN CÓ TRONG D:\AppChat:
-- .git (23/12 22:03)
+- .git (23/12 22:06)
 - .gitignore (23/12 11:19)
 - LICH_SU_LAM_VIEC.txt (23/12 22:06)
-- Quy tắc powershell.txt (23/12 22:03)
+- Quy tắc powershell.txt (23/12 22:06)
 - Tính năng AppChat.json (23/12 22:03)
 - Tính năng AppChat.txt (23/12 11:21)
 - _Trash (23/12 22:02)

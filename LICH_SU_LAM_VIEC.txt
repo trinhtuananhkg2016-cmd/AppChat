@@ -104,3 +104,20 @@
 - **[24/12/2026 00:12:11]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
 - **[24/12/2026 00:15:42]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
 - **[24/12/2026 00:41:26]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 00:43:52]:** [THẤT BẠI] [GIA LAP THAT 2 - AVATAR] Vong tron Avatar #topAvBtn bi trong, khong tai duoc hinh!; [GIA LAP THAT 2 - AVATAR] Bam vao #topAvBtn nhung menu #avDrop khong mo ra!; [GIA LAP THAT 3 - HO SO] Loi thao tac Ho so: Locator.click: Timeout 2000ms exceeded.; [GIA LAP THAT 4 - CAI DAT] Loi thao tac Cai dat: Locator.click: Timeout 2000ms exceeded.; [GIA LAP THAT 5 - EMOJI] Bang Emoji bi rong, khong co bieu tuong!; [GIA LAP THAT 6 - CHAT ENTER] Go chu bam Enter khong gui/hien tin nhan: Page.wait_for_selector: Timeout 4000ms exceeded.; [GIA LAP THAT 7 - LOI JS CONSOLE] Invalid or unexpected token; [GIA LAP THAT 7 - LOI JS CONSOLE] toggleAvDrop is not defined; [GIA LAP THAT 7 - LOI JS CONSOLE] toggleAvDrop is not defined; [GIA LAP THAT 7 - LOI JS CONSOLE] toggleEmj is not defined; [GIA LAP THAT 7 - LOI JS CONSOLE] sendMsg is not defined
+- **[24/12/2026 00:45:26]:** [THẤT BẠI] [THIEU CODE] static\index.html mat tinh nang 'UI_Avatar_DongBo_Chat_Va_DanhBa'; [THIEU CODE] static\index.html mat tinh nang 'UI_ThongBao_TinNhan_Chuan_ZaloWeb'
+- **[24/12/2026 00:45:44]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 00:51:01]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:02:58]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:03:48]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:03:59]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:06:30]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:15:09]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:25:09]:** [THẤT BẠI] [GIA LAP THAT 7 - LOI JS CONSOLE] Unexpected token 'const'
+- **[24/12/2026 01:25:35]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:29:44]:** [THẤT BẠI] [GIA LAP THAT 2 - AVATAR] Vong tron Avatar #topAvBtn bi trong, khong tai duoc hinh!
+- **[24/12/2026 01:30:48]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:33:45]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:39:51]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:48:50]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)
+- **[24/12/2026 01:54:52]:** [THÀNH CÔNG] Robot trình duyệt thật đã test sạch 100% toàn bộ 7 tính năng AppChat! (1580 từ sẵn sàng)

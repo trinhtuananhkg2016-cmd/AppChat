@@ -28,7 +28,8 @@
                                                            "UI_Emoji_Pepe_Dong_2Tab":  "fmtCustomEmj",
                                                            "UI_DanhSach_ThanhVien_Online_Offline":  "openMemModal",
                                                            "UI_Avatar_DongBo_Chat_Va_DanhBa":  "_applyAllAvatars",
-                                                           "UI_ThongBao_TinNhan_Chuan_ZaloWeb":  "triggerNotif"
+                                                           "UI_ThongBao_TinNhan_Chuan_ZaloWeb":  "triggerNotif",
+                                                           "UI_Tag_ThanhVien_Va_All":  "_pickTag"
                                                        },
                                "Cam_Code_Cu_Xung_Dot":  [
                                                             "appchatARGMU",

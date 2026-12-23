@@ -11,20 +11,20 @@
 - Cấm dùng lệnh `exit` trong PowerShell trực tiếp (dùng `return` hoặc `if/else`). Chia khung tối đa 2.500 ký tự/khung, xuất trọn bộ khi <= 5.500 ký tự.
 
 2. THÔNG SỐ HỆ THỐNG CỐ ĐỊNH:
-- Web/App URL: https://onrender.com
-- GitHub Repo: https://github.com
+- Web/App URL: https://appchat-vct4.onrender.com
+- GitHub Repo: https://github.com/trinhtuananhkg2016-cmd/AppChat
 - Cloudinary: Cloud Name = nc8qmax0 | Preset = appchat
 
 3. DANH SÁCH FILE HIỆN CÓ TRONG D:\AppChat:
-- .git (23/12 11:16)
+- .git (23/12 11:19)
 - .gitignore (23/12 11:19)
-- LICH_SU_LAM_VIEC.txt (23/12 11:19)
-- Quy tắc powershell.txt (23/12 11:19)
+- LICH_SU_LAM_VIEC.txt (23/12 11:21)
+- Quy tắc powershell.txt (23/12 11:21)
 - Tính năng AppChat.json (23/12 11:19)
-- Tính năng AppChat.txt (23/12 11:19)
-- _Trash (23/12 11:19)
-- __pycache__ (23/12 09:33)
-- kiem_tra.py (23/12 11:19)
+- Tính năng AppChat.txt (23/12 11:21)
+- _Trash (23/12 11:21)
+- __pycache__ (23/12 11:21)
+- kiem_tra.py (23/12 11:21)
 - requirements.txt (23/12 11:16)
-- server.py (23/12 11:16)
+- server.py (23/12 11:21)
 - static (23/12 09:31)

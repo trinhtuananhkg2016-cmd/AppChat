@@ -1,8 +1,8 @@
 ====================================================================
         SỔ TAY TÍNH NĂNG HỆ THỐNG APPCHAT ARGMU (VIỆT HÓA CÓ DẤU)
 ====================================================================
-- Link Web & App PWA chính thức: https://onrender.com
-- Kho GitHub đồng bộ tự động: https://github.com
+- Link Web & App PWA chính thức: https://appchat-vct4.onrender.com
+- Kho GitHub đồng bộ tự động: https://github.com/trinhtuananhkg2016-cmd/AppChat
 - Kho Ảnh HD & Video Cloudinary: Cloud Name = nc8qmax0 | Preset = appchat (Unsigned)
 
 1. Kiến trúc 1 Phòng Chat Duy Nhất (VN <-> AR):

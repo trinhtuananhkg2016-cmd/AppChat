@@ -16,16 +16,23 @@ def save_hist():
     except Exception:
         pass
 
+async def broadcast_online():
+    msg = json.dumps({"sys": "online", "count": len(CLIENTS)})
+    for c in list(CLIENTS):
+        try: await c.send_text(msg)
+        except Exception: pass
+
 @app.get("/")
 async def index(): return FileResponse("static/index.html")
 
 @app.get("/ping")
-async def ping(): return {"ok": True, "ts": int(time.time())}
+async def ping(): return {"ok": True, "online": len(CLIENTS), "ts": int(time.time())}
 
 @app.websocket("/ws")
 async def ws_chat(ws: WebSocket):
     await ws.accept()
     CLIENTS.append(ws)
+    await broadcast_online()
     for m in HISTORY[-100:]: await ws.send_text(json.dumps(m, ensure_ascii=False))
     try:
         while True:
@@ -41,3 +48,4 @@ async def ws_chat(ws: WebSocket):
                 except Exception: pass
     except WebSocketDisconnect:
         if ws in CLIENTS: CLIENTS.remove(ws)
+        await broadcast_online()

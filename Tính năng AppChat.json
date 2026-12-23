@@ -7,7 +7,8 @@
                                                   "Server_LuuLichSu_200Tin":  "HISTORY[-100:]",
                                                   "API_ThuMuc_Emoji_TuyChinh":  "/api/emojis",
                                                   "Server_DanhBa_ThanhVien_VinhVien":  "get_member_list",
-                                                  "Server_Android_APK_FullScreen_AssetLinks":  "assetlinks"
+                                                  "Server_Android_APK_FullScreen_AssetLinks":  "assetlinks",
+                                                  "Server_WebPush_VAPID_ChayNgam":  "_send_web_push"
                                               },
                       "Cam_Code_Cu_Xung_Dot":  [
                                                    "exit(",
@@ -29,7 +30,8 @@
                                                            "UI_DanhSach_ThanhVien_Online_Offline":  "openMemModal",
                                                            "UI_Avatar_DongBo_Chat_Va_DanhBa":  "_applyAllAvatars",
                                                            "UI_ThongBao_TinNhan_Chuan_ZaloWeb":  "triggerNotif",
-                                                           "UI_Tag_ThanhVien_Va_All":  "_pickTag"
+                                                           "UI_Tag_ThanhVien_Va_All":  "_pickTag",
+                                                           "UI_DangKy_WebPush_VAPID":  "_regWebPush"
                                                        },
                                "Cam_Code_Cu_Xung_Dot":  [
                                                             "appchatARGMU",

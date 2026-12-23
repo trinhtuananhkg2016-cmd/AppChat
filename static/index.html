@@ -357,9 +357,9 @@ setInterval(()=>{
           }
           
         }
-        syncBtn(); new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); }).observe(newBtn,{childList:true,characterData:true,subtree:true});
+        syncBtn(); if(isOn()) _regWebPush(); new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); if(isOn()) _regWebPush(); }).observe(newBtn,{childList:true,characterData:true,subtree:true});
       });
-      syncBtn(); new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); }).observe(newBtn,{childList:true,characterData:true,subtree:true});
+      syncBtn(); if(isOn()) _regWebPush(); new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); if(isOn()) _regWebPush(); }).observe(newBtn,{childList:true,characterData:true,subtree:true});
     }
   });
 
@@ -480,6 +480,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, 800);
 })();
+</script>
+<script id="webPushClientJs">
+async function _regWebPush(){
+  try{
+    if(localStorage.getItem('appchat_notif')==='0') return;
+    if(!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if(Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub){
+      const r = await fetch('/api/vapid_pub').then(x=>x.json());
+      if(!r || !r.pub) return;
+      const pad = '='.repeat((4 - r.pub.length % 4) % 4);
+      const raw = atob((r.pub + pad).replace(/-/g,'+').replace(/_/g,'/'));
+      const key = new Uint8Array([...raw].map(c=>c.charCodeAt(0)));
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    }
+    const nm = (JSON.parse(localStorage.getItem('appchat_cfg')||'{}').name || '').trim();
+    await fetch('/api/push_sub', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sub, name: nm }) });
+  }catch(e){}
+}
+window.addEventListener('load', () => setTimeout(_regWebPush, 1800));
 </script>
 </body></html>
 

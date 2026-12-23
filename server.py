@@ -9,6 +9,42 @@ HIST_FILE, MEM_FILE, CFG_FILE = "chat_history.json", "members.json", "admin_cfg.
 HISTORY = json.load(open(HIST_FILE, encoding="utf-8")) if os.path.exists(HIST_FILE) else []
 MEMBERS = json.load(open(MEM_FILE, encoding="utf-8")) if os.path.exists(MEM_FILE) else {}
 ADMIN_CFG = json.load(open(CFG_FILE, encoding="utf-8")) if os.path.exists(CFG_FILE) else {"key_url": "https://google.com"}
+import base64
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives import serialization
+from pywebpush import webpush
+
+VAPID_FILE, SUBS_FILE = "vapid_keys.json", "push_subs.json"
+def _load_vapid():
+    if os.path.exists(VAPID_FILE):
+        return json.load(open(VAPID_FILE, encoding="utf-8"))
+    pk = ec.generate_private_key(ec.SECP256R1())
+    priv = base64.urlsafe_b64encode(pk.private_numbers().private_value.to_bytes(32, "big")).rstrip(b"=").decode()
+    pub_raw = pk.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    pub = base64.urlsafe_b64encode(pub_raw).rstrip(b"=").decode()
+    d = {"pub": pub, "priv": priv}
+    json.dump(d, open(VAPID_FILE, "w", encoding="utf-8"))
+    return d
+
+VAPID = _load_vapid()
+SUBS = json.load(open(SUBS_FILE, encoding="utf-8")) if os.path.exists(SUBS_FILE) else {}
+
+def _send_web_push(msg_data):
+    sender = (msg_data.get("name") or "").strip().lower()
+    body = "📷 Đã gửi ảnh/video" if msg_data.get("media") else (msg_data.get("tr") or msg_data.get("orig") or "Tin nhắn mới")
+    payload = json.dumps({"title": msg_data.get("name") or "AppChat ARGMU", "body": body[:120], "icon": msg_data.get("avatar") or "/static/icon-192.png"}, ensure_ascii=False)
+    dead = []
+    for ep, info in list(SUBS.items()):
+        if sender and info.get("name", "").strip().lower() == sender:
+            continue
+        try:
+            webpush(subscription_info=info["sub"], data=payload, vapid_private_key=VAPID["priv"], vapid_claims={"sub": "mailto:trinhtuananhkg2016@gmail.com"}, ttl=3600)
+        except Exception as ex:
+            if "410" in str(ex) or "404" in str(ex): dead.append(ep)
+    if dead:
+        for k in dead: SUBS.pop(k, None)
+        try: json.dump(SUBS, open(SUBS_FILE, "w", encoding="utf-8"))
+        except Exception: pass
 CLIENTS = {}
 _LOCK = threading.Lock()
 
@@ -115,6 +151,19 @@ async def api_members():
 async def assetlinks():
     return [{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "com.onrender.appchat_vct4.twa", "sha256_cert_fingerprints": ["59:22:16:F3:2C:89:20:85:32:DD:CA:0A:A5:37:9A:A9:9C:FA:9B:57:75:7E:02:21:1F:20:42:96:C2:69:F0:FB", "BE:5F:8A:FE:1A:C5:67:DF:A3:CA:D2:A5:70:DE:41:1F:05:47:CA:88:B5:AA:92:09:6D:11:17:21:B1:73:96:33", "F2:E5:1C:C1:4A:13:5B:8D:8E:26:D1:03:C9:C4:3D:01:9F:22:22:50:2F:AF:38:2B:2F:73:A1:31:D8:E2:A4:9C"]}}]
 
+@app.get("/api/vapid_pub")
+async def get_vapid_pub():
+    return {"pub": VAPID["pub"]}
+
+@app.post("/api/push_sub")
+async def save_push_sub(d: dict):
+    sub = d.get("sub")
+    if sub and sub.get("endpoint"):
+        SUBS[sub["endpoint"]] = {"sub": sub, "name": d.get("name") or ""}
+        try: json.dump(SUBS, open(SUBS_FILE, "w", encoding="utf-8"))
+        except Exception: pass
+    return {"ok": True}
+
 @app.get("/ping")
 async def ping():
     return {"ok": True, "online": len(CLIENTS), "ts": int(time.time())}
@@ -170,7 +219,7 @@ async def ws_chat(ws: WebSocket):
             if len(HISTORY) > 200:
                 HISTORY.pop(0)
             save_hist()
-            await _send_all(json.dumps(d, ensure_ascii=False))
+            await _send_all(json.dumps(d, ensure_ascii=False)); threading.Thread(target=_send_web_push, args=(d,), daemon=True).start()
     except Exception:
         pass
     finally:

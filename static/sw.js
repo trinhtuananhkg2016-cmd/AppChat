@@ -1,0 +1,1 @@
+self.addEventListener('push',e=>{const d=e.data?e.data.json():{title:'AppChat',body:'Tin nhan moi'};e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'https://flaticon.com'}));});self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('/'));});

@@ -325,13 +325,13 @@ setInterval(()=>{
     if(!isOn() || Date.now() < readyAt) return;
     const myNm = (JSON.parse(localStorage.getItem('appchat_cfg')||'{}').name || '').trim().toLowerCase();
     if(myNm && (m.name||'').trim().toLowerCase() === myNm) return;
-    playTing();
+    
     if(document.hidden){
       unread++;
       document.title = `(${unread}) ${m.name || 'Tin nhắn mới'} - ${origTitle}`;
       if('Notification' in window && Notification.permission === 'granted'){
         const body = m.media ? '📷 Đã gửi ảnh/video' : (m.tr || m.orig || 'Tin nhắn mới');
-        const n = new Notification(m.name || 'AppChat', { body, icon: m.avatar || '/static/icon-192.png', tag: 'appchat-msg' });
+        const opts={body,icon:m.avatar||'/static/icon-192.png',tag:'appchat-msg',renotify:true,silent:false};if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(m.name||'AppChat',opts));}const n=new Notification(m.name||'AppChat',opts);
         n.onclick = () => { window.focus(); n.close(); };
       }
     }
@@ -354,7 +354,7 @@ setInterval(()=>{
           if('Notification' in window && Notification.permission === 'default'){
             try{ await Notification.requestPermission(); }catch(err){}
           }
-          playTing();
+          
         }
         syncBtn(); new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); }).observe(newBtn,{childList:true,characterData:true,subtree:true});
       });
@@ -375,6 +375,19 @@ setInterval(()=>{
   };
   window.WebSocket.prototype = origWS.prototype;
 })();
+</script>
+<script id="brandNotifV2">
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('header div, .hdr div, span, b, strong').forEach(el => {
+    if(el.children.length === 0 && el.textContent.trim() === 'AC'){
+      el.innerHTML = '<img src="/static/icon-192.png" style="width:100%;height:100%;border-radius:10px;object-fit:cover;display:block">';
+      el.style.padding = '0'; el.style.background = 'transparent';
+    }
+    if(el.children.length === 0 && el.textContent.includes('AppChat ARGMU')){
+      el.innerHTML = 'App<span style="color:#00a884">Chat</span> <span style="font-size:10px;letter-spacing:3px;opacity:.75;font-weight:600;margin-left:4px">A R G M U</span>';
+    }
+  });
+});
 </script>
 </body></html>
 

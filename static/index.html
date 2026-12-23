@@ -335,14 +335,19 @@ setInterval(function(){
 </script>
 <script id="zalo-boot-loader-js">
 (function(){
+  fetch('/ping').catch(()=>{});
   const es=(localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i);
   const d=document.createElement('div'); d.id='bootLoader';
-  d.innerHTML='<div class="bl-logo">AC</div><div class="bl-spin"></div><div class="bl-txt">'+(es?'Cargando AppChat...':'Đang tải AppChat...')+'</div><div class="bl-sub" id="blSub">'+(es?'Conectando con el servidor...':'Đang kết nối máy chủ...')+'</div>';
+  d.innerHTML='<div class="bl-logo">AC</div><div class="bl-spin"></div><div class="bl-txt">'+(es?'Cargando AppChat...':'Đang tải AppChat...')+'</div><div class="bl-sub" id="blSub">'+(es?'Conectando con el servidor...':'Đang kết nối máy chủ...')+'</div><button id="blSkip" type="button" style="display:none;margin-top:14px;padding:7px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:600;font-size:13px;cursor:pointer">'+(es?'Entrar ahora':'Vào phòng chat ngay')+'</button>';
   document.body.appendChild(d);
-  setTimeout(()=>{ const sub=document.getElementById('blSub'); if(sub && !d.classList.contains('hide')) sub.textContent=es?'El servidor está despertando (15-30s)...':'Máy chủ đang khởi động, vui lòng đợi 15-30s...'; }, 3500);
+  const closeLd=()=>{ if(!d.classList.contains('hide')){ d.classList.add('hide'); setTimeout(()=>d.remove(),250); } };
+  document.getElementById('blSkip').onclick=closeLd;
+  setTimeout(()=>{ const sk=document.getElementById('blSkip'); if(sk) sk.style.display='inline-block'; }, 4000);
+  setTimeout(closeLd, 15000);
   const iv=setInterval(()=>{
     const ok=Array.from(document.querySelectorAll('header div,header span,.hdr div,.hdr span,#hdr div,#hdr span')).some(e=>!e.children.length && /Trực tuyến|En línea/i.test(e.textContent));
-    if(ok){ d.classList.add('hide'); clearInterval(iv); setTimeout(()=>d.remove(),300); }
+    const cfgOpen=Array.from(document.querySelectorAll('#cfgModal,.modal,[id*="cfg"]')).some(m=>getComputedStyle(m).display!=='none');
+    if(ok||cfgOpen){ closeLd(); clearInterval(iv); }
   }, 200);
 })();
 </script>

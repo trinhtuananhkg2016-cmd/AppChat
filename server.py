@@ -154,6 +154,11 @@ async def ws_chat(ws: WebSocket):
                     if not is_bot: save_members(push_git=chg)
                     await broadcast_online()
                 continue
+            if d.get("avatar") and d.get("name"):
+                for k_m, v_m in MEMBERS.items():
+                    if v_m.get("name","").lower() == d["name"].lower() and v_m.get("avatar") != d["avatar"]:
+                        v_m["avatar"] = d["avatar"]
+                        save_members(push_git=True)
             d["ts"] = int(time.time())
             d.setdefault("id", f"{d['ts']}_{len(HISTORY)}_{os.urandom(2).hex()}")
             HISTORY.append(d)

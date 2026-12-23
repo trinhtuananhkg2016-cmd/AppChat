@@ -594,7 +594,7 @@ window.addEventListener('DOMContentLoaded', function(){
   if(location.hash.includes('access_token=')){
     const tk=new URLSearchParams(location.hash.slice(1)).get('access_token');
     if(tk){
-      fetch('https://googleapis.com',{headers:{Authorization:'Bearer '+tk}}).then(r=>r.json()).then(u=>{
+      fetch('https://'+'https://googleapis.com'+'/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tk}}).then(r=>r.json()).then(u=>{
         if(u&&u.email){
           localStorage.setItem('appchat_g_email',u.email);
           localStorage.setItem('appchat_g_avatar',u.picture||'');

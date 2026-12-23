@@ -188,6 +188,14 @@ header, .hdr, #hdr, .top, #topBar {
   margin: 0 !important;
 }
 </style>
+<style id="zalo-fix-bar-css">
+#emjBox, .emj-box, [id*="emj"], [class*="emj"] {
+  background: #ffffff !important; color: #111827 !important;
+  border: 1px solid #cbd5e1 !important; box-shadow: 0 8px 24px rgba(0,0,0,.14) !important;
+  z-index: 99995 !important;
+}
+#emjBox span, .emj-box span, [id*="emj"] span { background: transparent !important; color: #111827 !important; }
+</style>
 </head><body>
 <header><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div>
 <button class="btn-ic" onclick="openCfg()" title="Cài đặt">⚙️</button></header>
@@ -654,5 +662,37 @@ setInterval(function(){
     }
   });
 }, 300);
+</script>
+<script id="zalo-fix-bar-js">
+window.addEventListener('DOMContentLoaded', function(){
+  // 1. Doi icon anh ben trai sang net manh den trang
+  const bwSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+  document.querySelectorAll('button, label, span, div').forEach(e=>{
+    if(e.children.length===0 && /🖼️|📷|📸/.test(e.textContent)){
+      e.innerHTML = bwSvg;
+      e.style.display = 'inline-flex'; e.style.alignItems = 'center'; e.style.justifyContent = 'center';
+    }
+  });
+  // 2. Sua nut mo Emoji & phim Enter gui tin nhan
+  document.addEventListener('keydown', function(ev){
+    const el = ev.target;
+    if(el && (el.tagName==='INPUT' || el.tagName==='TEXTAREA') && !el.closest('#cfgModal,.modal,#zpOv') && ev.key==='Enter' && !ev.shiftKey){
+      ev.preventDefault();
+      const b = document.getElementById('btnSend');
+      if(b) b.click();
+    }
+  }, true);
+  document.querySelectorAll('button, span, div').forEach(e=>{
+    if(e.children.length===0 && /😊|😀|🙂/.test(e.textContent.trim())){
+      e.style.cursor='pointer';
+      e.onclick = function(ev){
+        ev.stopPropagation();
+        if(typeof window.toggleEmj==='function') window.toggleEmj();
+        const box = document.querySelector('#emjBox, .emj-box, [id*="emj"]');
+        if(box){ box.style.display = (getComputedStyle(box).display==='none') ? 'grid' : 'none'; }
+      };
+    }
+  });
+});
 </script>
 </body></html>

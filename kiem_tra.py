@@ -31,6 +31,40 @@ try:
 except Exception as e: loi.append(f"Loi gia lap server.py: {e}")
 d = json.load(open(os.path.join(base, r"static\dict.json"), encoding="utf-8"))
 if len(d) < 1000: loi.append(f"Thieu tu dien ({len(d)} tu)")
+
+import asyncio, re as _re
+html_src = open(os.path.join(base, r"static\index.html"), encoding="utf-8").read()
+for _nm, _pt in [("O nhap #inp", r'id=["\']inp["\']'), ("Phim Enter", r'Enter'), ("Nut gui #btnSend", r'id=["\']btnSend["\']'), ("Ham sendMsg", r'function\s+sendMsg')]:
+    if not _re.search(_pt, html_src): loi.append(f"Gia lap UI: Thieu {_nm}")
+_bm = _re.search(r'<button[^>]*id=["\']btnSend["\'][^>]*>', html_src)
+if _bm and 'type="button"' not in _bm.group(0) and "type='button'" not in _bm.group(0):
+    loi.append("Gia lap UI: Nut #btnSend thieu type='button'")
+
+class _FakeWS:
+    def __init__(self, msgs):
+        self.inbox = list(msgs)
+        self.outbox = []
+    async def accept(self): pass
+    async def send_text(self, t): self.outbox.append(t)
+    async def receive_text(self):
+        if not self.inbox:
+            raise srv_mod.WebSocketDisconnect(1000)
+        return self.inbox.pop(0)
+
+async def _run_ws_sim():
+    old_hist = list(srv_mod.HISTORY)
+    fws = _FakeWS([json.dumps({"name": "SimBot", "lang": "vi", "orig": "__SIM_TEST__", "tr": "__SIM_TEST__", "mode": "0-AI"})])
+    await srv_mod.ws_chat(fws)
+    srv_mod.HISTORY[:] = old_hist
+    srv_mod.save_hist()
+    return any("__SIM_TEST__" in x for x in fws.outbox)
+
+try:
+    if not asyncio.run(_run_ws_sim()):
+        loi.append("Gia lap WS: Gui tin nhan khong nhan duoc phan hoi!")
+except Exception as _se:
+    loi.append(f"Loi gia lap chat WS: {_se}")
+
 now_s = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 log_p = os.path.join(base, "LICH_SU_LAM_VIEC.txt")
 if loi:

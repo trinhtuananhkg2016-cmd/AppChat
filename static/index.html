@@ -8,7 +8,7 @@
   window.fetch=function(u,o){
     const res=_of.apply(this,arguments);
     if(typeof u==='string'&&u.includes('dict.json')){
-      res.clone().json().then(d=>{ window.DICT_CACHE=d; try{localStorage.setItem(DK,JSON.stringify(d));}catch(e){} }).catch(()=>{});
+      if(res&&res.clone)res.clone().json().then(d=>{ window.DICT_CACHE=d; try{localStorage.setItem(DK,JSON.stringify(d));}catch(e){} }).catch(()=>{});
     }
     return res;
   };
@@ -118,9 +118,11 @@ function parseJwt(t){try{return JSON.parse(decodeURIComponent(atob(t.split('.')[
 if(location.hash.includes('id_token=')){let tok=new URLSearchParams(location.hash.slice(1)).get('id_token'),u=tok?parseJwt(tok):null;if(u&&u.email){localStorage.setItem('appchat_g_email',u.email);let c0=JSON.parse(localStorage.getItem('appchat_cfg')||'{}');if(!c0.name)c0.name=u.name||u.email.split('@')[0];c0.av=c0.av||u.picture||'';c0.cloud='nc8qmax0';c0.preset='appchat';localStorage.setItem('appchat_cfg',JSON.stringify(c0));history.replaceState(null,'',location.pathname);}}
 let cfg=Object.assign({cloud:'nc8qmax0',preset:'appchat',lang:'vi'},JSON.parse(localStorage.getItem('appchat_cfg')||'{}'));
 function doGoogleLogin(){let h1=['https','://','accounts','.','google','.','com'].join(''),rUri=location.origin+location.pathname,nonce=Math.random().toString(36).slice(2);location.href=h1+'/o/oauth2/v2/auth?client_id='+CID+'&redirect_uri='+encodeURIComponent(rUri)+'&response_type=id_token&scope='+encodeURIComponent('openid email profile')+'&nonce='+nonce+'&prompt=select_account';}
-function checkAuth(){let em=localStorage.getItem('appchat_g_email')||'';if(!em)loginGate.classList.add('show');else loginGate.classList.remove('show');let defSvg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://w3.org" viewBox="0 0 40 40"><rect width="40" height="40" fill="#0068ff"/><text x="50%" y="56%" font-size="17" fill="white" text-anchor="middle" font-family="sans-serif" font-weight="bold">AC</text></svg>');topAvBtn.src=cfg.av||defSvg;}
-checkAuth();
+
 const I18N={vi:{cfgT:'⚙ Cấu hình AppChat',lNm:'Tên hiển thị',lLg:'Ngôn ngữ nhận',save:'Lưu & Vào Phòng Chat',inp:'Nhập tin nhắn VN hoặc AR...',clr:'🗄️ Xóa lịch sử trên máy (500 tin)',k0:'🔑 Cài đặt Key Gemini (Chưa có)',k1:'🔑 Key Gemini cá nhân (Đã lưu ✅)',kt:'🔑 Thiết lập Key Gemini Miễn Phí',kg:'<b>Hướng dẫn lấy Key 30s:</b><br>1. Bấm nút xanh mở Google AI Studio.<br>2. Đăng nhập Gmail → bấm <b>Create API key</b>.<br>3. Copy mã <code>AIza...</code> dán vào ô dưới:<br><br><a class="kp-link" href="'+srvKeyUrl+'" target="_blank" rel="noreferrer">🌐 Mở trang lấy Key</a>',kph:'Dán mã Key Gemini (AIza...) vào đây...',ok:'Xác nhận',can:'Hủy',mP:'Hồ sơ của bạn',mS:'Cài đặt',mO:'Đăng xuất'},es:{cfgT:'⚙ Configuración de AppChat',lNm:'Nombre visible',lLg:'Idioma de recepción',save:'Guardar y Entrar al Chat',inp:'Escribe un mensaje en ES o VI...',clr:'🗄️ Borrar historial local (500 msgs)',k0:'🔑 Configurar Clave Gemini (Vacío)',k1:'🔑 Clave Gemini personal (Guardada ✅)',kt:'🔑 Configurar Clave Gemini Gratis',kg:'<b>Cómo obtener tu clave en 30s:</b><br>1. Toca el botón azul para abrir Google AI Studio.<br>2. Inicia sesión con Gmail → toca <b>Create API key</b>.<br>3. Copia el código <code>AIza...</code> y pégalo abajo:<br><br><a class="kp-link" href="'+srvKeyUrl+'" target="_blank" rel="noreferrer">🌐 Abrir página de Clave</a>',kph:'Pega tu clave Gemini (AIza...) aquí...',ok:'Confirmar',can:'Cancelar',mP:'Tu perfil',mS:'Configuración',mO:'Cerrar sesión'}};
+function checkAuth(){let em=localStorage.getItem('appchat_g_email')||'';if(!em)loginGate.classList.add('show');else loginGate.classList.remove('show');let defSvg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#0068ff"/><text x="50%" y="56%" font-size="17" fill="white" text-anchor="middle" font-family="sans-serif" font-weight="bold">AC</text></svg>');topAvBtn.src=cfg.av||defSvg;}
+checkAuth();
+
 function applyLangUI(l){let t=I18N[l]||I18N.vi;tCfgTitle.textContent=t.cfgT;lCfgName.textContent=t.lNm;lCfgLang.textContent=t.lLg;btnSaveCfg.textContent=t.save;inp.placeholder=t.inp;btnClrHist.textContent=t.clr;btnKeyOpen.textContent=(cfg.key&&cfg.key.length>10)?t.k1:t.k0;fbVi.classList.toggle('active',l==='vi');fbEs.classList.toggle('active',l==='es');}
 function pickLang(l){cfgLang.value=l;cfg.lang=l;localStorage.setItem('appchat_cfg',JSON.stringify(cfg));applyLangUI(l);}
 applyLangUI(cfg.lang||'vi');

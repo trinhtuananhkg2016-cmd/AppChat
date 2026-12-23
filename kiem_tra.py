@@ -146,6 +146,19 @@ if srv_mod:
 # ==============================================================================
 # KET LUAN & GHI NHAT KY
 # ==============================================================================
+
+# 8. Gia lap Chong do man hinh cho (#bootLoader) & Kiem tra may chu Render that
+if "getElementById('bootLoader');if(l)l.style.display='none';" not in html_src:
+    loi.append("[TRAI NGHIEM 8 - CHONG DO] Thieu co che tu mo khoa man hinh cho #bootLoader sau 1.5s!")
+try:
+    import urllib.request as _ur
+    _url = open(os.path.join(base, "linkwed.txt"), encoding="utf-8").read().strip().rstrip("/") + "/ping"
+    _res = _ur.urlopen(_url, timeout=15).read().decode("utf-8", "ignore")
+    if '"ok":true' not in _res.replace(" ", ""):
+        loi.append(f"[TRAI NGHIEM 8 - RENDER] May chu phan hoi bat thuong: {_res[:80]}")
+except Exception as _re_err:
+    loi.append(f"[TRAI NGHIEM 8 - RENDER] Khong ket noi duoc may chu that: {_re_err}")
+
 now_s = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 log_p = os.path.join(base, "LICH_SU_LAM_VIEC.txt")
 if loi:

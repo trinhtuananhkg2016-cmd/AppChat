@@ -1,11 +1,20 @@
-import json, os, time
+﻿import json, os, time
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
-HISTORY, CLIENTS = [], []
+HIST_FILE = "chat_history.json"
+HISTORY = json.load(open(HIST_FILE, encoding="utf-8")) if os.path.exists(HIST_FILE) else []
+CLIENTS = []
+
+def save_hist():
+    try:
+        with open(HIST_FILE, "w", encoding="utf-8") as f:
+            json.dump(HISTORY[-200:], f, ensure_ascii=False)
+    except Exception:
+        pass
 
 @app.get("/")
 async def index(): return FileResponse("static/index.html")
@@ -22,8 +31,10 @@ async def ws_chat(ws: WebSocket):
         while True:
             data = json.loads(await ws.receive_text())
             data["ts"] = int(time.time())
+            data.setdefault("id", f"{data['ts']}_{len(HISTORY)}_{os.urandom(2).hex()}")
             HISTORY.append(data)
             if len(HISTORY) > 200: HISTORY.pop(0)
+            save_hist()
             msg_str = json.dumps(data, ensure_ascii=False)
             for c in list(CLIENTS):
                 try: await c.send_text(msg_str)

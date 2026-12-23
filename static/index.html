@@ -293,4 +293,18 @@ setInterval(function(){
   setInterval(boostEmoji, 300);
 })();
 </script>
+<script id="zalo-status-dark">
+setInterval(function(){
+  document.querySelectorAll('header div, header span, .hdr div, .hdr span, #hdr div, #hdr span').forEach(function(el){
+    if(el.children.length === 0){
+      var t = el.textContent.trim();
+      if(/Trực tuyến|En línea|Đang kết nối|Conectando|Mất kết nối|Desconectado|người|personas/i.test(t) && !/AppChat/i.test(t)){
+        el.style.setProperty('color', '#15803d', 'important');
+        el.style.setProperty('font-weight', '600', 'important');
+        el.style.setProperty('opacity', '1', 'important');
+      }
+    }
+  });
+}, 400);
+</script>
 </body></html>

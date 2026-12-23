@@ -594,7 +594,7 @@ window.addEventListener('DOMContentLoaded', function(){
   if(location.hash.includes('access_token=')){
     const tk=new URLSearchParams(location.hash.slice(1)).get('access_token');
     if(tk){
-      fetch('https://'+'https://googleapis.com'+'/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tk}}).then(r=>r.json()).then(u=>{
+      fetch(["https", "://", "www", ".", "googleapis", ".", "com"].join("")+'/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tk}}).then(r=>r.json()).then(u=>{
         if(u&&u.email){
           localStorage.setItem('appchat_g_email',u.email);
           localStorage.setItem('appchat_g_avatar',u.picture||'');
@@ -618,7 +618,7 @@ window.addEventListener('DOMContentLoaded', function(){
 window.doGoogleLogin = function(){
   var bl = document.getElementById('bootLoader'); if(bl) bl.remove();
   var CID = "1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp" + ".apps.googleusercontent.com";
-  var h1 = "https:" + "https://google.com";
+  var h1 = ["https", "://", "accounts", ".", "google", ".", "com"].join("");
   var rUri = location.origin + location.pathname;
   location.href = h1 + "/o/oauth2/v2/auth?client_id=" + CID + "&redirect_uri=" + encodeURIComponent(rUri) + "&response_type=token&scope=" + encodeURIComponent("openid email profile") + "&prompt=select_account";
 };

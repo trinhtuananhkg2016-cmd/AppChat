@@ -85,6 +85,7 @@ footer{background:#ffffff;padding:8px 10px;display:flex;align-items:center;gap:8
 .inp-wrap{flex:1 1 auto;width:0;min-width:0!important;display:flex;align-items:center}.inp-wrap #inp{width:0!important;min-width:0!important;flex:1 1 auto!important}.btn-emj,.btn-img,.send{flex:0 0 auto!important}
 #topAvBtn{z-index:50!important;cursor:pointer!important;pointer-events:auto!important;object-fit:cover}#avDrop{z-index:60!important}
 .emj-tabs{grid-column:1/-1;display:flex;gap:6px;padding-bottom:6px;border-bottom:1px solid #e5e7eb;margin-bottom:4px}.emj-tab{flex:1;padding:4px 8px;border-radius:8px;border:1px solid #e5e7eb;background:#f9fafb;font-size:12px;font-weight:700;cursor:pointer;text-align:center}.emj-tab.active{background:#0068ff;color:#fff;border-color:#0068ff}.emj-custom{width:46px;height:46px;object-fit:contain;cursor:pointer;border-radius:6px;padding:2px}.emj-custom:hover{background:#f1f5f9}.msg-emj-in{width:40px;height:40px;object-fit:contain;vertical-align:middle;margin:0 1px}.msg-emj-big{width:96px;height:96px;object-fit:contain;display:inline-block;margin:2px 4px}
+#emjBox{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}.emj-tabs{width:100%;box-sizing:border-box}
 </style><script>
 setTimeout(function(){var b=document.getElementById('blSkip');if(b)b.style.display='inline-block';},800);
 setTimeout(function(){var l=document.getElementById('bootLoader');if(l)l.style.display='none';},1500);
@@ -153,7 +154,7 @@ function fmtCustomEmj(txt,big){return String(txt||'').replace(/:([a-zA-Z0-9_-]+)
 function renderEmjGrid(){
   emjBox.innerHTML='';
   let tb=document.createElement('div');tb.className='emj-tabs';
-  tb.innerHTML=`<div class="emj-tab ${EMJ_TAB==='std'?'active':''}" onclick="event.stopPropagation();EMJ_TAB='std';renderEmjGrid()">😊 Cơ bản</div><div class="emj-tab ${EMJ_TAB==='cus'?'active':''}" onclick="event.stopPropagation();EMJ_TAB='cus';renderEmjGrid()">🐸 Pepe / Động</div>`;
+  tb.innerHTML=`<div class="emj-tab ${EMJ_TAB==='std'?'active':''}" onclick="event.stopPropagation();EMJ_TAB='std';renderEmjGrid()">😊 Cơ bản</div><div class="emj-tab ${EMJ_TAB==='cus'?'active':''}" onclick="event.stopPropagation();EMJ_TAB='cus';renderEmjGrid()">🐸 Meme</div>`;
   emjBox.appendChild(tb);
   if(EMJ_TAB==='std'){
     EMJS.forEach(e=>{let s=document.createElement('span');s.textContent=e;s.onclick=()=>{inp.value+=e;btnSend.textContent='?';inp.focus();};emjBox.appendChild(s);});

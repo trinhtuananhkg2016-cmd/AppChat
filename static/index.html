@@ -351,4 +351,16 @@ setInterval(function(){
   }, 200);
 })();
 </script>
+<script id="zalo-auto-login-prompt">
+window.addEventListener('DOMContentLoaded', function(){
+  setTimeout(function(){
+    var st = Array.from(document.querySelectorAll('header div,header span,.hdr div,.hdr span,#hdr div,#hdr span')).find(e=>!e.children.length && /Đang kết nối|Conectando/i.test(e.textContent));
+    var ni = Array.from(document.querySelectorAll('input')).find(i=>/tên|nombre|name|user/i.test((i.id||'')+(i.placeholder||'')));
+    if(st && ni && !ni.value.trim()){
+      var md = document.querySelector('#cfgModal,.modal,[id*="cfg"]');
+      if(md) md.style.display = 'flex';
+    }
+  }, 1500);
+});
+</script>
 </body></html>

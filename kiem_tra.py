@@ -1,4 +1,8 @@
-﻿import ast, asyncio, json, os, re, sys
+try:
+    import ctypes; ctypes.windll.kernel32.SetConsoleMode(ctypes.windll.kernel32.GetStdHandle(-11), 7)
+except Exception:
+    pass
+import ast, asyncio, json, os, re, sys
 from datetime import datetime
 
 base = r"D:\AppChat"

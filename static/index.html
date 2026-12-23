@@ -179,11 +179,11 @@ function renderEmjGrid(){
   tb.innerHTML=`<div class="emj-tab ${EMJ_TAB==='std'?'active':''}" onclick="event.stopPropagation();EMJ_TAB='std';renderEmjGrid()">😊 Cơ bản</div><div class="emj-tab ${EMJ_TAB==='cus'?'active':''}" onclick="event.stopPropagation();EMJ_TAB='cus';renderEmjGrid()">🐸 Meme</div>`;
   emjBox.appendChild(tb);
   if(EMJ_TAB==='std'){
-    EMJS.forEach(e=>{let s=document.createElement('span');s.textContent=e;s.onclick=()=>{inp.value+=e;btnSend.textContent='?';inp.focus();};emjBox.appendChild(s);});
+    EMJS.forEach(e=>{let s=document.createElement('span');s.textContent=e;s.onclick=()=>{inp.value+=e;btnSend.textContent='➤';inp.focus();};emjBox.appendChild(s);});
   }else{
     let ks=Object.keys(CUSTOM_EMJS);
     if(!ks.length){let empty=document.createElement('div');empty.style.cssText='grid-column:1/-1;text-align:center;padding:14px 6px;font-size:12px;color:#64748b';empty.textContent='Ch?a c? icon trong static/emojis/';emjBox.appendChild(empty);return;}
-    ks.forEach(k=>{let im=document.createElement('img');im.className='emj-custom';im.src='/static/emojis/'+CUSTOM_EMJS[k];im.title=':'+k+':';im.onclick=()=>{inp.value+=(inp.value&&!inp.value.endsWith(' ')?' ':'')+':'+k+': ';btnSend.textContent='?';inp.focus();};emjBox.appendChild(im);});
+    ks.forEach(k=>{let im=document.createElement('img');im.className='emj-custom';im.src='/static/emojis/'+CUSTOM_EMJS[k];im.title=':'+k+':';im.onclick=()=>{if(!ws||ws.readyState!==1){st.textContent='Dang ket noi lai...';connectWS();return;}let code=':'+k+':';ws.send(JSON.stringify({email:localStorage.getItem('appchat_g_email')||'',name:cfg.name||'Guest',avatar:(typeof _getMyAv==='function'?_getMyAv():''),lang:cfg.lang||'vi',orig:code,tr:code,mode:'⚡ 0-AI',rpl:rplData}));clearRpl();emjBox.style.display='none';};emjBox.appendChild(im);});
   }
 }
 renderEmjGrid();

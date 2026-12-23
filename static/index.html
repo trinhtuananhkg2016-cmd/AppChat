@@ -344,7 +344,7 @@ setInterval(()=>{
   document.addEventListener('DOMContentLoaded', () => {
     const oldBtn = document.getElementById('btnClrHist');
     if(oldBtn){
-      const newBtn = oldBtn.cloneNode(true);
+      const newBtn = oldBtn.cloneNode(true); newBtn.removeAttribute('onclick'); newBtn.onclick = null;
       oldBtn.parentNode.replaceChild(newBtn, oldBtn);
       newBtn.addEventListener('click', async (e) => {
         e.preventDefault();

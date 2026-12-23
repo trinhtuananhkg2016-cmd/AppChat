@@ -608,7 +608,7 @@ window.addEventListener('DOMContentLoaded', function(){
   document.addEventListener('click',e=>{
     if(e.target && e.target.closest('#gFallbackBtn')){
       if(window.google&&google.accounts&&google.accounts.id){ google.accounts.id.prompt(); }
-      const url='https://google.com';
+      const url='https://google.com('openid email profile')+'&prompt=select_account';
       location.href=url;
     }
   });

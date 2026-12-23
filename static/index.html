@@ -1,798 +1,149 @@
-<!DOCTYPE html><html lang="vi"><head>
-<script id="zalo-direct-ws-send">
-(function(){
-  const _WS = window.WebSocket;
-  window._allWS = [];
-  window.WebSocket = function(url, protocols){
-    const ws = protocols ? new _WS(url, protocols) : new _WS(url);
-    window._allWS.push(ws);
-    return ws;
-  };
-  window.WebSocket.prototype = _WS.prototype;
-  window.WebSocket.OPEN = _WS.OPEN;
-
-  function fireSend(){
-    const mi = Array.from(document.querySelectorAll('input,textarea')).find(i=>!i.closest('#cfgModal,.modal,#zpOv,#keyPop') && (i.type==='text'||!i.type||i.tagName==='TEXTAREA'));
-    if(!mi) return;
-    const txt = mi.value.trim();
-    if(!txt) return;
-    const openWS = (window._allWS || []).find(w => w && w.readyState === 1);
-    if(openWS){
-      const pr = JSON.parse(localStorage.getItem('appchat_profile')||'{}');
-      const user = pr.name || localStorage.getItem('appchat_user') || 'Thành viên';
-      const lang = (localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i) ? 'es' : 'vi';
-      const av = pr.av || localStorage.getItem('appchat_g_avatar') || '';
-      openWS.send(JSON.stringify({type:'chat', user:user, name:user, txt:txt, text:txt, msg:txt, lang:lang, av:av, avatar:av}));
-      mi.value = '';
-      mi.dispatchEvent(new Event('input',{bubbles:true}));
-    }
-  }
-
-  window.addEventListener('DOMContentLoaded', function(){
-    const sb = document.getElementById('btnSend');
-    const mi = Array.from(document.querySelectorAll('input,textarea')).find(i=>!i.closest('#cfgModal,.modal,#zpOv,#keyPop') && (i.type==='text'||!i.type||i.tagName==='TEXTAREA'));
-    if(sb) sb.addEventListener('click', function(){ setTimeout(fireSend, 20); }, false);
-    if(mi) mi.addEventListener('keydown', function(e){
-      if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); setTimeout(fireSend, 20); }
-    }, false);
-  });
-})();
-</script>
-<script id="instant-dict-sync">
+﻿<!DOCTYPE html><html lang="vi"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AppChat ARGMU</title><link rel="manifest" href="/static/manifest.json"><meta name="theme-color" content="#ffffff">
+<script>
 (function(){
   const DK='appchat_dict_v1', _of=window.fetch;
-  try{ const c=localStorage.getItem(DK); if(c) window.dict0AI=Object.assign(window.dict0AI||{},JSON.parse(c)); }catch(e){}
+  try{ const c=localStorage.getItem(DK); if(c) window.DICT_CACHE=JSON.parse(c); }catch(e){}
   window.fetch=function(u,o){
     const res=_of.apply(this,arguments);
     if(typeof u==='string'&&u.includes('dict.json')){
-      res.clone().json().then(d=>{
-        window.dict0AI=Object.assign(window.dict0AI||{},d);
-        try{localStorage.setItem(DK,JSON.stringify(d));}catch(e){}
-      }).catch(()=>{});
+      res.clone().json().then(d=>{ window.DICT_CACHE=d; try{localStorage.setItem(DK,JSON.stringify(d));}catch(e){} }).catch(()=>{});
     }
     return res;
   };
 })();
-</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>AppChat ARGMU</title><link rel="manifest" href="/static/manifest.json"><meta name="theme-color" content="#231c47"><style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
-body{background:#0d0b1a;color:#f5f6fa;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#1d163b,#2d225c);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #4c3f99;box-shadow:0 2px 10px rgba(0,0,0,.4)}
-.brand{display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6c5ce7,#00cec9);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;letter-spacing:.5px;box-shadow:0 2px 8px rgba(108,92,231,.5)}
-.bname{font-weight:700;font-size:15.5px;letter-spacing:.3px}.bname span{color:#48dbfb}
-.st{font-size:11.5px;color:#55efc4;display:flex;align-items:center;gap:5px}.dot{width:7px;height:7px;border-radius:50%;background:#55efc4;display:inline-block}
-.btn-ic{background:rgba(255,255,255,.07);border:1px solid rgba(140,122,230,.3);color:#e0d9ff;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-size:17px;cursor:pointer}
-#chat{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(circle at top right,#171230,#0d0b1a 65%)}
-.msg{max-width:84%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.42;word-wrap:break-word;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.me{align-self:flex-end;background:linear-gradient(135deg,#523eb5,#3b2d87);border:1px solid #7c6cf0;border-bottom-right-radius:4px}
-.ot{align-self:flex-start;background:#191433;border:1px solid #2e2659;border-bottom-left-radius:4px}
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html,body{background:#f4f5f7;color:#111827;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{position:relative;background:#ffffff;padding:10px 14px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #e5e7eb;box-shadow:0 1px 3px rgba(0,0,0,.05);min-height:56px}
+#topAvBtn{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:2px solid #0068ff;object-fit:cover;cursor:pointer;background:#e2e8f0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#0068ff,#00a884);display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.bname{font-weight:800;font-size:15.5px;color:#111827}.bname span{color:#00a884}
+.st{font-size:11.5px;color:#15803d;font-weight:600;display:flex;align-items:center;gap:5px}.dot{width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block}
+#prog{height:3px;background:linear-gradient(90deg,#0068ff,#00a884);width:0%;transition:width .2s}
+#chat{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;background:#f4f5f7}
+.msg{max-width:82%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.42;word-wrap:break-word;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.me{align-self:flex-end;background:#e5efff;color:#111827;border:1px solid #c7dfff;border-bottom-right-radius:4px}
+.ot{align-self:flex-start;background:#ffffff;color:#111827;border:1px solid #e5e7eb;border-bottom-left-radius:4px}
 .meta-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
-.sender{font-size:12px;font-weight:700;color:#48dbfb}.badge{font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:#a29bfe}.orig{font-size:11.5px;color:#b2bec3;margin-top:5px;border-top:1px dashed rgba(162,155,254,.25);padding-top:4px;font-style:italic}
-.time{font-size:10px;color:#a29bfe;text-align:right;margin-top:3px;opacity:.85}
-.media{max-width:100%;max-height:290px;border-radius:10px;margin-top:5px;display:block;cursor:pointer;border:1px solid rgba(140,122,230,.3)}
-footer{background:#16122b;padding:8px 10px;display:flex;align-items:center;gap:8px;border-top:1px solid #2e2659}
-#inp{flex:1;background:#231c47;border:1px solid #4c3f99;border-radius:14px;padding:10px 14px;color:#fff;font-size:14.5px;outline:none}
-#inp:focus{border-color:#48dbfb}
-.send{background:linear-gradient(135deg,#6c5ce7,#00cec9);color:#fff;border:none;width:40px;height:40px;border-radius:12px;font-weight:700;cursor:pointer;font-size:17px;box-shadow:0 2px 8px rgba(0,206,201,.35)}
-#modal{position:fixed;inset:0;background:rgba(7,5,16,.84);backdrop-filter:blur(4px);display:none;place-items:center;z-index:99;padding:16px}
-.box{background:#1d163b;border:1px solid #6c5ce7;padding:18px;border-radius:16px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
-.box h3{color:#48dbfb;font-size:16px}.box input,.box select{background:#120e26;border:1px solid #4c3f99;color:#fff;padding:10px 12px;border-radius:10px;font-size:14px;width:100%;outline:none}
-.box button{background:linear-gradient(135deg,#6c5ce7,#00cec9);color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14.5px}
-#prog{height:3px;background:linear-gradient(90deg,#6c5ce7,#55efc4);width:0%;transition:width .2s}
+.sender{font-size:12px;font-weight:700;color:#0052cc}.badge{font-size:10px;padding:1px 6px;border-radius:6px;background:#f1f5f9;color:#475569}
+.orig{font-size:12px;color:#4b5563;margin-top:5px;border-top:1px dashed #cbd5e1;padding-top:4px;font-style:italic}
+.time{font-size:10px;color:#64748b;text-align:right;margin-top:3px}
+.big-emj{font-size:34px;line-height:1.2;display:block;text-align:center;padding:2px 4px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.media{max-width:100%;max-height:290px;border-radius:10px;display:block;cursor:pointer}
 .msg.is-media{background:none!important;border:none!important;box-shadow:none!important;padding:0!important;max-width:78%}
-.mwrap{position:relative;display:inline-block;border-radius:14px;overflow:hidden;border:1px solid rgba(140,122,230,.45);box-shadow:0 4px 14px rgba(0,0,0,.4);background:#120e26}
-.mwrap .media{margin-top:0;border:none;border-radius:0;max-height:300px;display:block}
-.mbadge{position:absolute;top:8px;left:8px;background:rgba(13,11,26,.72);backdrop-filter:blur(4px);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.15);pointer-events:none}
-.mtime-row{display:flex;justify-content:flex-end;margin-top:4px}
-.mtime-pill{background:rgba(255,255,255,.12);color:#d2dae2;font-size:10.5px;padding:2px 8px;border-radius:10px}
-.inp-wrap{flex:1;position:relative;display:flex;align-items:center;background:#231c47;border:1px solid #4c3f99;border-radius:14px;padding-right:6px}
-.inp-wrap:focus-within{border-color:#48dbfb}
-.inp-wrap #inp{border:none!important;background:transparent!important;width:100%;padding-right:6px}
-.btn-emj{background:none;border:none;font-size:19px;cursor:pointer;padding:4px 6px;opacity:.85;transition:transform .15s}
-.btn-emj:hover{opacity:1;transform:scale(1.12)}
-#emjBox{position:fixed;bottom:62px;right:14px;width:270px;background:#1d163b;border:1px solid #6c5ce7;border-radius:14px;padding:10px;display:none;grid-template-columns:repeat(6,1fr);gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.65);z-index:90}
-#emjBox span{font-size:22px;text-align:center;cursor:pointer;padding:4px;border-radius:8px;user-select:none}
-#emjBox span:hover{background:rgba(108,92,231,.35)}
-.rpl-bar{background:#1d163b;border-left:3px solid #00cec9;padding:6px 12px;font-size:12px;color:#dfe6e9;display:none;align-items:center;justify-content:space-between}.rpl-q{background:rgba(255,255,255,.06);border-left:2px solid #48dbfb;padding:3px 7px;border-radius:4px;font-size:11.5px;color:#b2bec3;margin-bottom:4px}.btn-rpl{background:none;border:none;color:#a29bfe;cursor:pointer;font-size:12px;margin-left:6px;opacity:.75}.adv-box{display:none;flex-direction:column;gap:8px}
-.flag-ic{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:5px}
-
-[id*="stat"], [class*="stat"], [id*="online"], [class*="online"] {
-  color: #15803d !important; font-weight: 600 !important; opacity: 1 !important;
-}
-header h1 span, header b, header strong, .hdr b, #hdr b, .top b, #topBar b, .title span { color: #00a884 !important; }
-
-</style><style id="zalo-white-theme">
-html,body,#app,.app,.wrap,.container,.chat,.chat-wrap,#chat,#box,#main,main,#msgs,.msgs,.messages,.chat-body{background:#f4f5f7!important;background-image:none!important;color:#111827!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif!important}
-header,.hdr,#hdr,.top,#topBar,.inp-bar,.bar,.input-area,.inp-wrap,footer,#inpBox{background:#fff!important;background-image:none!important;color:#111827!important;border-color:#e5e7eb!important;box-shadow:0 1px 2px rgba(0,0,0,.05)!important}
-.inp-box,.input-box,.pill,[class*="inp"],[class*="input"]{background:#f3f4f6!important;color:#111827!important;border:1px solid #d1d5db!important}
-.msg,.bubble{background:#fff!important;color:#111827!important;border:1px solid #e5e7eb!important}
-.msg.me,.bubble.me,.me .bubble,.mine{background:#e5efff!important;color:#111827!important;border-color:#c7dfff!important}
-.msg .sub,.trans,.orig,.time{color:#4b5563!important}
-input,select,textarea{background:transparent!important;color:#111827!important;border:none!important;outline:none!important}
-#cfgModal input,#cfgModal select,.modal input,.modal select{background:#f9fafb!important;border:1px solid #d1d5db!important;border-radius:8px!important}
-input::placeholder{color:#6b7280!important}
-#btnSend{background:#0068ff!important;color:#fff!important;border:none!important}
-input[value="nc8qmax0"],input[value="appchat"],#cloudName,#uploadPreset,#cname,#preset{display:none!important}
-#cfgModal,.modal,.cfg-box,[id*="cfg"],[class*="modal"]{background:rgba(0,0,0,.45)!important}
-#cfgModal>div,.modal-content,.cfg-card,.box{background:#fff!important;color:#111827!important;border:1px solid #e5e7eb!important;border-radius:14px!important}
-#cfgModal button[onclick*="save"],.btn-save{background:#0068ff!important;color:#fff!important;border:none!important;font-weight:600!important}
-.flag-pick{display:flex;gap:8px;margin:8px 0}
-.flag-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:1.5px solid #d1d5db;border-radius:10px;background:#f9fafb;color:#111827;font-weight:600;cursor:pointer}
-.flag-btn.active{border-color:#0068ff;background:#eff6ff;color:#0068ff}
-.flag-svg{width:22px;height:15px;border-radius:2px;box-shadow:0 0 1px rgba(0,0,0,.3)}
-#zaloMenu{position:fixed;top:54px;right:12px;width:230px;background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.15);z-index:99999;padding:6px 0;display:none}
-#zaloMenu.show{display:block}
-.zm-item{padding:10px 14px;font-size:14px;cursor:pointer;color:#111827}.zm-item:hover{background:#f3f4f6}
-.zm-sep{height:1px;background:#e5e7eb;margin:4px 0}.zm-danger{color:#dc2626!important}
-</style><style id="zalo-white-theme">
-:root,body{background:#f4f5f7!important;color:#111827!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif!important}
-header,.hdr,#hdr,.top,#topBar,.inp-bar,.bar,footer,#inpBox{background:#fff!important;color:#111827!important;border-color:#e5e7eb!important;box-shadow:0 1px 2px rgba(0,0,0,.05)!important}
-#msgs,.msgs,.chat-body,main{background:#f4f5f7!important}
-.msg,.bubble{background:#fff!important;color:#111827!important;border:1px solid #e5e7eb!important}
-.msg.me,.bubble.me,.me .bubble,.mine{background:#e5efff!important;color:#111827!important;border-color:#c7dfff!important}
-.msg .sub,.trans,.orig{color:#4b5563!important;border-color:#d1d5db!important}
-input,select,textarea{background:#f9fafb!important;color:#111827!important;border:1px solid #d1d5db!important;border-radius:8px!important}
-#btnSend{background:#0068ff!important;color:#fff!important;border:none!important}
-input[value="nc8qmax0"],input[value="appchat"],#cloudName,#uploadPreset,#cname,#preset{display:none!important}
-#cfgModal,.modal,.cfg-box,[id*="cfg"],[class*="modal"]{background:rgba(0,0,0,.45)!important}
-#cfgModal>div,.modal-content,.cfg-card,.box{background:#fff!important;color:#111827!important;border:1px solid #e5e7eb!important;border-radius:14px!important}
-#cfgModal button[onclick*="save"],.btn-save{background:#0068ff!important;color:#fff!important;border:none!important;font-weight:600!important}
-.flag-pick{display:flex;gap:8px;margin:8px 0}
-.flag-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:1.5px solid #d1d5db;border-radius:10px;background:#f9fafb;color:#111827;font-weight:600;cursor:pointer}
-.flag-btn.active{border-color:#0068ff;background:#eff6ff;color:#0068ff}
-.flag-svg{width:22px;height:15px;border-radius:2px;box-shadow:0 0 1px rgba(0,0,0,.3)}
-#zaloMenu{position:fixed;top:54px;right:12px;width:230px;background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.15);z-index:99999;padding:6px 0;display:none}
-#zaloMenu.show{display:block}
-.zm-item{padding:10px 14px;font-size:14px;cursor:pointer;color:#111827}.zm-item:hover{background:#f3f4f6}
-.zm-sep{height:1px;background:#e5e7eb;margin:4px 0}.zm-danger{color:#dc2626!important}
-</style>
-<style id="zalo-cfg-fix">
-#cfgModal input,.modal input,[id*="cfg"] input,[class*="modal"] input,.box input{
-  background:#f0f6ff!important;color:#0f172a!important;border:1.5px solid #93c5fd!important;
-  border-radius:10px!important;padding:11px 12px!important;opacity:1!important;
-}
-#cfgModal input:focus,.modal input:focus,[id*="cfg"] input:focus,.box input:focus{
-  background:#ffffff!important;border-color:#0052cc!important;box-shadow:0 0 0 3px rgba(0,82,204,.15)!important;
-}
-#cfgModal input::placeholder,.modal input::placeholder,[id*="cfg"] input::placeholder,.box input::placeholder{
-  color:#64748b!important;opacity:1!important;
-}
-#cfgModal h1,#cfgModal h2,#cfgModal h3,.modal h1,.modal h2,.modal h3,[id*="cfg"] h2,[id*="cfg"] h3,.box h2,.box h3{
-  color:#0052cc!important;font-weight:700!important;
-}
-#cfgModal button[onclick*="save"],.btn-save,[id*="cfg"] button:last-of-type,.box button:last-of-type{
-  background:linear-gradient(135deg,#0068ff,#004bb5)!important;color:#ffffff!important;border:none!important;font-weight:700!important;
-}
-</style>
-<style id="zalo-key-modal-css">
-#btnOpenKey{width:100%;padding:11px 14px;margin:6px 0;border-radius:10px;border:1.5px solid #0052cc;background:#eff6ff;color:#0052cc;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
-#btnOpenKey:hover{background:#dbeafe}
-#keyPop{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:100000;display:none;align-items:center;justify-content:center;padding:16px}
-#keyPop.show{display:flex}
-.kp-card{background:#fff;color:#0f172a;width:100%;max-width:380px;border-radius:16px;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,.25);border:1px solid #cbd5e1}
-.kp-title{font-size:17px;font-weight:700;color:#0052cc;margin-bottom:10px}
-.kp-guide{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:#334155;margin-bottom:12px}
-.kp-link{display:inline-block;margin-top:6px;padding:6px 12px;background:#0068ff;color:#fff!important;text-decoration:none;border-radius:8px;font-weight:600;font-size:13px}
-#kpInput{width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #0052cc!important;border-radius:10px!important;background:#fff!important;color:#0f172a!important;font-size:14px;margin-bottom:14px}
-.kp-acts{display:flex;gap:10px}
-.kp-acts button{flex:1;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;border:none}
-#kpCancel{background:#e2e8f0;color:#334155}
-#kpOk{background:#0052cc;color:#fff}
-</style>
-
-<style id="zalo-boot-loader-css">
-#bootLoader{position:fixed;inset:0;background:#f4f5f7;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .25s ease}
-#bootLoader.hide{opacity:0;pointer-events:none}
-.bl-logo{width:68px;height:68px;border-radius:18px;background:linear-gradient(135deg,#0068ff,#00a884);color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 25px rgba(0,104,255,.25);margin-bottom:18px}
-.bl-spin{width:32px;height:32px;border:3.5px solid #dbeafe;border-top-color:#0068ff;border-radius:50%;animation:blrot .8s linear infinite;margin-bottom:12px}
-.bl-txt{font-size:15px;font-weight:700;color:#0f172a}
-.bl-sub{font-size:12.5px;color:#64748b;margin-top:4px;text-align:center;max-width:260px}
-@keyframes blrot{to{transform:rotate(360deg)}}
-</style>
-<style id="zalo-av-profile-css">
-#topAvBtn{width:38px;height:38px;border-radius:50%;border:2px solid #0068ff;object-fit:cover;cursor:pointer;margin-right:8px;background:#e2e8f0;flex-shrink:0}
-#avDrop{position:fixed;top:54px;left:12px;width:230px;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);border:1px solid #e5e7eb;z-index:99999;display:none;overflow:hidden}
+.mwrap{position:relative;display:inline-block;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#fff}
+.mbadge{position:absolute;top:8px;left:8px;background:rgba(15,23,42,.72);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.mtime-row{display:flex;justify-content:flex-end;margin-top:4px}.mtime-pill{background:#e2e8f0;color:#334155;font-size:10.5px;padding:2px 8px;border-radius:10px}
+.rpl-bar{background:#eff6ff;border-left:3px solid #0068ff;padding:6px 12px;font-size:12px;color:#1e293b;display:none;align-items:center;justify-content:space-between}
+.rpl-q{background:rgba(0,104,255,.07);border-left:2px solid #0068ff;padding:3px 7px;border-radius:4px;font-size:11.5px;color:#475569;margin-bottom:4px}
+.btn-rpl{background:none;border:none;color:#64748b;cursor:pointer;font-size:12px;margin-left:6px}
+footer{background:#ffffff;padding:8px 10px;display:flex;align-items:center;gap:8px;border-top:1px solid #e5e7eb}
+.btn-img{width:38px;height:38px;border-radius:10px;border:1px solid #d1d5db;background:#f9fafb;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.btn-img:hover{background:#f1f5f9}
+.inp-wrap{flex:1;display:flex;align-items:center;background:#f3f4f6;border:1px solid #d1d5db;border-radius:18px;padding:0 8px 0 14px;height:40px}
+.inp-wrap:focus-within{border-color:#0068ff;background:#ffffff}
+#inp{flex:1;border:none;background:transparent;color:#111827;font-size:14.5px;outline:none;width:100%}
+#inp::placeholder{color:#6b7280}
+.btn-emj{background:transparent;border:none;font-size:20px;cursor:pointer;padding:2px 4px;display:flex;align-items:center;justify-content:center}
+.send{background:#0068ff;color:#fff;border:none;width:40px;height:40px;border-radius:12px;font-weight:700;cursor:pointer;font-size:17px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+#emjBox{position:fixed;bottom:62px;right:14px;width:270px;background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;padding:10px;display:none;grid-template-columns:repeat(6,1fr);gap:6px;box-shadow:0 10px 28px rgba(0,0,0,.16);z-index:90}
+#emjBox span{font-size:22px;text-align:center;cursor:pointer;padding:5px 0;border-radius:8px;user-select:none}
+#emjBox span:hover{background:#f1f5f9}
+#avDrop{position:fixed;top:56px;left:12px;width:230px;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);border:1px solid #e5e7eb;z-index:95;display:none;overflow:hidden}
 #avDrop.show{display:block}
 .avd-name{padding:13px 16px;font-size:16px;font-weight:800;color:#0f172a;border-bottom:1px solid #f1f5f9}
-.avd-item{padding:11px 16px;font-size:14px;cursor:pointer;color:#1e293b;display:flex;align-items:center;justify-content:space-between}
-.avd-item:hover{background:#f8fafc}
+.avd-item{padding:11px 16px;font-size:14px;cursor:pointer;color:#1e293b}.avd-item:hover{background:#f8fafc}
 .avd-out{border-top:1px solid #f1f5f9;color:#dc2626;font-weight:600}
-.zp-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100001;display:none;align-items:center;justify-content:center;padding:14px}
-.zp-ov.show{display:flex}
-.zp-box{background:#fff;color:#0f172a;width:100%;max-width:380px;border-radius:16px;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto}
-.zp-hd{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;color:#0052cc;margin-bottom:12px}
-.zp-avw{display:flex;flex-direction:column;align-items:center;margin-bottom:12px}
-.zp-avw img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #0068ff;margin-bottom:6px}
-.zp-lbl{font-size:12px;font-weight:700;color:#475569;margin:8px 0 3px;display:block}
-.zp-inp{width:100%;box-sizing:border-box;padding:9px 11px;border:1.5px solid #cbd5e1!important;border-radius:9px!important;background:#f8fafc!important;color:#0f172a!important;font-size:14px}
-.zp-save{width:100%;margin-top:14px;padding:11px;background:#0068ff;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
-</style>
-<style id="zalo-hide-right-gear">
-header button:last-of-type, .hdr button:last-of-type, #hdr button:last-of-type, .top button:last-of-type, #topBar button:last-of-type, [onclick*="openCfg"] {
-  display: none !important;
-}
-</style>
-<style id="zalo-center-header">
-header, .hdr, #hdr, .top, #topBar {
-  position: relative !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  min-height: 54px !important;
-}
-#topAvBtn {
-  position: absolute !important;
-  left: 12px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  margin: 0 !important;
-}
-</style>
-
-</head><body>
-<header><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div>
-<button class="btn-ic" onclick="openCfg()" title="Cài đặt">⚙️</button></header>
-<div id="prog"></div><div id="chat"></div>
-<div id="emjBox"></div>
-<div class="rpl-bar" id="rplBar"><span id="rplTxt"></span><span style="cursor:pointer" onclick="clearRpl()">✕</span></div><footer><input type="file" id="fup" accept="image/*,video/*" hidden onchange="upMedia(this)"><button class="btn-ic" onclick="document.getElementById('fup').click()" title="Gửi Ảnh HD / Video">🖼️</button>
-<div class="inp-wrap"><input id="inp" placeholder="Nhập tin nhắn VN hoặc AR..." oninput="btnSend.textContent=this.value.trim()?'➤':'👍'" onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn-emj" type="button" onclick="toggleEmj()" title="Emoji">😊</button></div><button class="send" id="btnSend" onclick="sendMsg()">👍</button></footer>
-<div id="modal"><div class="box"><h3>⚙️ Cấu hình AppChat</h3>
-<input id="cfgName" placeholder="Tên nhân vật (IGN)...">
-<select id="cfgLang"><option value="vi">🇻🇳 Việt Nam (Nhận tiếng Việt)</option><option value="es">🇦🇷 Argentina (Recibir Español)</option></select>
-<input id="cfgKey" placeholder="Key Gemini cá nhân (tách IP riêng)...">
-<input id="cfgCloud" placeholder="Cloudinary Cloud Name...">
-<input id="cfgPreset" placeholder="Cloudinary Upload Preset (Unsigned)...">
-<button onclick="saveCfg()">Lưu & Vào Phòng Chat</button></div></div><script>
-let DICT={},ws,CACHE=JSON.parse(localStorage.getItem('appchat_cache')||'{}'),rplData=null;
-let cfg=Object.assign({cloud:'nc8qmax0',preset:'appchat'},JSON.parse(localStorage.getItem('appchat_cfg')||'{}'));
-fetch('/static/dict.json').then(r=>r.json()).then(d=>DICT=d).catch(()=>{});
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:14px}
+.ov.show{display:flex}
+.box{background:#ffffff;border:1px solid #e2e8f0;padding:18px;border-radius:16px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 40px rgba(0,0,0,.22);max-height:90vh;overflow-y:auto}
+.box-hd{display:flex;justify-content:space-between;align-items:center;color:#0052cc;font-size:17px;font-weight:800}
+.lbl{font-size:12px;font-weight:700;color:#475569;margin-bottom:-4px}
+.box input,.box select{background:#f0f6ff;border:1.5px solid #93c5fd;color:#0f172a;padding:10px 12px;border-radius:10px;font-size:14px;width:100%;outline:none}
+.box input:focus{background:#fff;border-color:#0052cc}
+.flag-pick{display:flex;gap:8px}
+.flag-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13.5px;cursor:pointer}
+.flag-btn.active{border-color:#0068ff;background:#eff6ff;color:#0068ff}
+.btn-key-open{width:100%;padding:10px;border-radius:10px;border:1.5px solid #0052cc;background:#eff6ff;color:#0052cc;font-weight:700;cursor:pointer;font-size:13.5px}
+.btn-pri{background:#0068ff;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14.5px}
+.btn-sec{background:#e2e8f0;color:#334155;border:none;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
+.kp-guide{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:#334155}
+.kp-link{display:inline-block;padding:7px 12px;background:#0068ff;color:#fff!important;text-decoration:none;border-radius:8px;font-weight:600;font-size:13px}
+#bootLoader{position:fixed;inset:0;background:#f4f5f7;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.bl-logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#0068ff,#00a884);color:#fff;font-size:26px;font-weight:800;display:grid;place-items:center}
+.bl-spin{width:30px;height:30px;border:3.5px solid #dbeafe;border-top-color:#0068ff;border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+#loginGate{position:fixed;inset:0;background:#f4f5f7;z-index:190;display:none;align-items:center;justify-content:center;padding:16px}
+#loginGate.show{display:flex}
+.lg-card{background:#fff;width:100%;max-width:350px;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.12);border:1px solid #e5e7eb}
+.g-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;height:44px;border-radius:22px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:700;font-size:14px;cursor:pointer;margin-top:16px;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.flag-ic{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:5px}
+</style></head><body>
+<div id="bootLoader"><div class="bl-logo">AC</div><div class="bl-spin"></div><div id="blTxt" style="font-weight:700;color:#0f172a">Đang kết nối AppChat...</div><div id="blSub" style="font-size:12.5px;color:#64748b">Đang chờ máy chủ phản hồi...</div><button id="blSkip" class="btn-sec" style="display:none;margin-top:6px" onclick="bootLoader.style.display='none'">Vào phòng chat ngay</button></div>
+<div id="loginGate"><div class="lg-card"><div class="bl-logo" style="margin:0 auto 12px">AC</div><div style="font-size:20px;font-weight:800;color:#0f172a">AppChat ARGMU</div><div style="font-size:13px;color:#64748b;margin-top:4px">Đăng nhập bằng Gmail để vào phòng chat<br>Inicia sesión con Gmail para entrar</div><button type="button" class="g-btn" onclick="doGoogleLogin()"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Đăng nhập bằng Google</button></div></div>
+<header><img id="topAvBtn" onclick="toggleAvDrop(event)"><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div></header>
+<div id="avDrop"></div><div id="prog"></div><div id="chat"></div><div id="emjBox"></div>
+<div class="rpl-bar" id="rplBar"><span id="rplTxt"></span><span style="cursor:pointer" onclick="clearRpl()">✕</span></div>
+<footer><input type="file" id="fup" accept="image/*,video/*" hidden onchange="upMedia(this)"><button type="button" class="btn-img" onclick="document.getElementById('fup').click()" title="Gửi Ảnh HD / Video"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button><div class="inp-wrap"><input id="inp" placeholder="Nhập tin nhắn VN hoặc AR..." oninput="btnSend.textContent=this.value.trim()?'➤':'👍'" onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn-emj" type="button" onclick="toggleEmj()" title="Emoji">😊</button></div><button class="send" id="btnSend" type="button" onclick="sendMsg()">👍</button></footer>
+<div class="ov" id="modal"><div class="box"><div class="box-hd"><span id="tCfgTitle">⚙ Cấu hình AppChat</span><span style="cursor:pointer" onclick="modal.classList.remove('show')">✕</span></div>
+<label class="lbl" id="lCfgName">Tên hiển thị</label><input id="cfgName" placeholder="Tên của bạn...">
+<label class="lbl" id="lCfgLang">Ngôn ngữ nhận</label>
+<div class="flag-pick"><div class="flag-btn" id="fbVi" onclick="pickLang('vi')"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d"/><polygon points="15,4 16.76,9.41 22.46,9.41 17.85,12.76 19.61,18.18 15,14.83 10.39,18.18 12.15,12.76 7.54,9.41 13.24,9.41" fill="#ff0"/></svg>Tiếng Việt</div>
+<div class="flag-btn" id="fbEs" onclick="pickLang('es')"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="30" height="6.67" y="0" fill="#74acdf"/><rect width="30" height="6.67" y="6.67" fill="#fff"/><rect width="30" height="6.67" y="13.33" fill="#74acdf"/><circle cx="15" cy="10" r="2.3" fill="#f6b40e"/></svg>Español (AR)</div></div>
+<input type="hidden" id="cfgLang" value="vi"><input type="hidden" id="cfgKey"><input type="hidden" id="cfgCloud" value="nc8qmax0"><input type="hidden" id="cfgPreset" value="appchat">
+<button type="button" class="btn-key-open" id="btnKeyOpen" onclick="openKeyModal()">🔑 Cài đặt Key Gemini</button>
+<button type="button" class="btn-sec" id="btnClrHist" onclick="clearLocalHist()">🗄️ Xóa lịch sử trên máy (500 tin)</button>
+<button type="button" class="btn-pri" id="btnSaveCfg" onclick="saveCfg()">Lưu & Vào Phòng Chat</button></div></div>
+<div class="ov" id="keyModal"><div class="box"><div class="box-hd"><span id="tKeyTitle">🔑 Thiết lập Key Gemini</span><span style="cursor:pointer" onclick="keyModal.classList.remove('show')">✕</span></div><div class="kp-guide" id="tKeyGuide"></div><input id="kpInp" placeholder="Dán mã Key Gemini (AIza...) vào đây..."><div style="display:flex;gap:8px"><button type="button" class="btn-sec" style="flex:1" id="btnKeyCancel" onclick="keyModal.classList.remove('show')">Hủy</button><button type="button" class="btn-pri" style="flex:1" id="btnKeyOk" onclick="confirmKey()">Xác nhận</button></div></div></div>
+<div class="ov" id="profModal"><div class="box"><div class="box-hd"><span id="tProfTitle">Hồ sơ của bạn</span><span style="cursor:pointer" onclick="profModal.classList.remove('show')">✕</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><img id="pAvImg" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:3px solid #0068ff"><label style="cursor:pointer;color:#0068ff;font-size:13px;font-weight:700">📷 <span id="tChgAv">Đổi ảnh đại diện</span><input type="file" accept="image/*" hidden onchange="upAvatar(this)"></label></div><label class="lbl" id="lPNm">Tên hiển thị</label><input id="pNm"><label class="lbl" id="lPDob">Ngày tháng năm sinh</label><input id="pDob" type="date"><label class="lbl" id="lPGen">Giới tính</label><select id="pGen"><option value="Nam">Nam / Hombre</option><option value="Nữ">Nữ / Mujer</option><option value="Khác">Bí mật / Otro</option></select><label class="lbl" id="lPChar">Tên nhân vật / Class ARGMU</label><input id="pChar" placeholder="VD: DK - TuanAnh"><label class="lbl" id="lPBio">Giới thiệu ngắn</label><input id="pBio" maxlength="80"><button type="button" class="btn-pri" id="btnSaveProf" onclick="saveProf()">Lưu hồ sơ</button></div></div>
+<script>
+const ADMIN_MAIL="trinhtuananhkg2016@gmail.com", CID="1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp"+".apps.googleusercontent.com", HK="appchat_hist_500";
+let DICT=window.DICT_CACHE||{}, ws, CACHE=JSON.parse(localStorage.getItem('appchat_cache')||'{}'), rplData=null;
+let srvKeyUrl=['https','://','aistudio','.','google','.','com','/app/apikey'].join('');
+fetch('/api/cfg').then(r=>r.json()).then(d=>{if(d&&d.key_url)srvKeyUrl=d.key_url;}).catch(()=>{});
+fetch('/static/dict.json').then(r=>r.json()).then(d=>{DICT=d;try{localStorage.setItem('appchat_dict_v1',JSON.stringify(d));}catch(e){}}).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
-function openCfg(){cfgName.value=cfg.name||'';cfgLang.value=cfg.lang||'vi';cfgKey.value=cfg.key||'';cfgCloud.value=cfg.cloud||'nc8qmax0';cfgPreset.value=cfg.preset||'appchat';modal.style.display='grid';}
-function saveCfg(){if(!cfgName.value.trim())return alert('Nhap ten IGN!');cfg={name:cfgName.value.trim(),lang:cfgLang.value,key:cfgKey.value.trim(),cloud:cfgCloud.value.trim()||'nc8qmax0',preset:cfgPreset.value.trim()||'appchat'};localStorage.setItem('appchat_cfg',JSON.stringify(cfg));modal.style.display='none';}
-if(!cfg.name)openCfg();
+function parseJwt(t){try{return JSON.parse(decodeURIComponent(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));}catch(e){return null;}}
+if(location.hash.includes('id_token=')){let tok=new URLSearchParams(location.hash.slice(1)).get('id_token'),u=tok?parseJwt(tok):null;if(u&&u.email){localStorage.setItem('appchat_g_email',u.email);let c0=JSON.parse(localStorage.getItem('appchat_cfg')||'{}');if(!c0.name)c0.name=u.name||u.email.split('@')[0];c0.av=c0.av||u.picture||'';c0.cloud='nc8qmax0';c0.preset='appchat';localStorage.setItem('appchat_cfg',JSON.stringify(c0));history.replaceState(null,'',location.pathname);}}
+let cfg=Object.assign({cloud:'nc8qmax0',preset:'appchat',lang:'vi'},JSON.parse(localStorage.getItem('appchat_cfg')||'{}'));
+function doGoogleLogin(){let h1=['https','://','accounts','.','google','.','com'].join(''),rUri=location.origin+location.pathname,nonce=Math.random().toString(36).slice(2);location.href=h1+'/o/oauth2/v2/auth?client_id='+CID+'&redirect_uri='+encodeURIComponent(rUri)+'&response_type=id_token&scope='+encodeURIComponent('openid email profile')+'&nonce='+nonce+'&prompt=select_account';}
+function checkAuth(){let em=localStorage.getItem('appchat_g_email')||'';if(!em)loginGate.classList.add('show');else loginGate.classList.remove('show');let defSvg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://w3.org" viewBox="0 0 40 40"><rect width="40" height="40" fill="#0068ff"/><text x="50%" y="56%" font-size="17" fill="white" text-anchor="middle" font-family="sans-serif" font-weight="bold">AC</text></svg>');topAvBtn.src=cfg.av||defSvg;}
+checkAuth();
+const I18N={vi:{cfgT:'⚙ Cấu hình AppChat',lNm:'Tên hiển thị',lLg:'Ngôn ngữ nhận',save:'Lưu & Vào Phòng Chat',inp:'Nhập tin nhắn VN hoặc AR...',clr:'🗄️ Xóa lịch sử trên máy (500 tin)',k0:'🔑 Cài đặt Key Gemini (Chưa có)',k1:'🔑 Key Gemini cá nhân (Đã lưu ✅)',kt:'🔑 Thiết lập Key Gemini Miễn Phí',kg:'<b>Hướng dẫn lấy Key 30s:</b><br>1. Bấm nút xanh mở Google AI Studio.<br>2. Đăng nhập Gmail → bấm <b>Create API key</b>.<br>3. Copy mã <code>AIza...</code> dán vào ô dưới:<br><br><a class="kp-link" href="'+srvKeyUrl+'" target="_blank" rel="noreferrer">🌐 Mở trang lấy Key</a>',kph:'Dán mã Key Gemini (AIza...) vào đây...',ok:'Xác nhận',can:'Hủy',mP:'Hồ sơ của bạn',mS:'Cài đặt',mO:'Đăng xuất'},es:{cfgT:'⚙ Configuración de AppChat',lNm:'Nombre visible',lLg:'Idioma de recepción',save:'Guardar y Entrar al Chat',inp:'Escribe un mensaje en ES o VI...',clr:'🗄️ Borrar historial local (500 msgs)',k0:'🔑 Configurar Clave Gemini (Vacío)',k1:'🔑 Clave Gemini personal (Guardada ✅)',kt:'🔑 Configurar Clave Gemini Gratis',kg:'<b>Cómo obtener tu clave en 30s:</b><br>1. Toca el botón azul para abrir Google AI Studio.<br>2. Inicia sesión con Gmail → toca <b>Create API key</b>.<br>3. Copia el código <code>AIza...</code> y pégalo abajo:<br><br><a class="kp-link" href="'+srvKeyUrl+'" target="_blank" rel="noreferrer">🌐 Abrir página de Clave</a>',kph:'Pega tu clave Gemini (AIza...) aquí...',ok:'Confirmar',can:'Cancelar',mP:'Tu perfil',mS:'Configuración',mO:'Cerrar sesión'}};
+function applyLangUI(l){let t=I18N[l]||I18N.vi;tCfgTitle.textContent=t.cfgT;lCfgName.textContent=t.lNm;lCfgLang.textContent=t.lLg;btnSaveCfg.textContent=t.save;inp.placeholder=t.inp;btnClrHist.textContent=t.clr;btnKeyOpen.textContent=(cfg.key&&cfg.key.length>10)?t.k1:t.k0;fbVi.classList.toggle('active',l==='vi');fbEs.classList.toggle('active',l==='es');}
+function pickLang(l){cfgLang.value=l;cfg.lang=l;localStorage.setItem('appchat_cfg',JSON.stringify(cfg));applyLangUI(l);}
+applyLangUI(cfg.lang||'vi');
+function openCfg(){cfgName.value=cfg.name||'';cfgLang.value=cfg.lang||'vi';cfgKey.value=cfg.key||'';applyLangUI(cfg.lang||'vi');modal.classList.add('show');}
+function saveCfg(){if(!cfgName.value.trim())return alert('Nhập tên!');cfg.name=cfgName.value.trim();cfg.lang=cfgLang.value;cfg.key=cfgKey.value.trim();cfg.cloud='nc8qmax0';cfg.preset='appchat';localStorage.setItem('appchat_cfg',JSON.stringify(cfg));applyLangUI(cfg.lang);modal.classList.remove('show');}
+function openKeyModal(){let t=I18N[cfg.lang||'vi'];tKeyTitle.textContent=t.kt;tKeyGuide.innerHTML=t.kg;kpInp.placeholder=t.kph;kpInp.value=cfg.key||'';btnKeyOk.textContent=t.ok;btnKeyCancel.textContent=t.can;keyModal.classList.add('show');}
+function confirmKey(){cfg.key=kpInp.value.trim();cfgKey.value=cfg.key;localStorage.setItem('appchat_cfg',JSON.stringify(cfg));applyLangUI(cfg.lang||'vi');keyModal.classList.remove('show');}
+function clearLocalHist(){localStorage.removeItem(HK);chat.innerHTML='';alert(cfg.lang==='es'?'¡Historial borrado!':'Đã xóa lịch sử trên máy!');}
+function toggleAvDrop(ev){ev.stopPropagation();let t=I18N[cfg.lang||'vi'],isAdm=(localStorage.getItem('appchat_g_email')||'').toLowerCase()===ADMIN_MAIL;avDrop.innerHTML=`<div class="avd-name">${cfg.name||'Thành viên'}</div><div class="avd-item" onclick="avDrop.classList.remove('show');openProf()">${t.mP}</div><div class="avd-item" onclick="avDrop.classList.remove('show');openCfg()">${t.mS}</div>${isAdm?'<div class="avd-item" onclick="avDrop.classList.remove(\'show\');editAdminLink()">🔗 Sửa Link lấy Key</div>':''}<div class="avd-item avd-out" onclick="doLogout()">${t.mO}</div>`;avDrop.classList.toggle('show');}
+document.addEventListener('click',e=>{if(!e.target.closest('#avDrop')&&!e.target.closest('#topAvBtn'))avDrop.classList.remove('show');if(!e.target.closest('#emjBox')&&!e.target.closest('.btn-emj'))emjBox.style.display='none';});
+function editAdminLink(){let nu=prompt('Dán link lấy Key mới (áp dụng toàn phòng chat):',srvKeyUrl);if(nu&&nu.trim())fetch('/api/cfg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:ADMIN_MAIL,key_url:nu.trim()})}).then(r=>r.json()).then(d=>{if(d.ok){srvKeyUrl=d.cfg.key_url;alert('✅ Đã cập nhật Link!');}});}
+function doLogout(){localStorage.removeItem('appchat_g_email');localStorage.removeItem('appchat_cfg');location.reload();}
+function openProf(){let s=cfg.lang==='es';tProfTitle.textContent=s?'Tu perfil':'Hồ sơ của bạn';tChgAv.textContent=s?'Cambiar avatar':'Đổi ảnh đại diện';lPNm.textContent=s?'Nombre':'Tên hiển thị';lPDob.textContent=s?'Fecha de nacimiento':'Ngày tháng năm sinh';lPGen.textContent=s?'Género':'Giới tính';lPChar.textContent=s?'Personaje ARGMU':'Tên nhân vật / Class ARGMU';lPBio.textContent=s?'Biografía':'Giới thiệu ngắn';btnSaveProf.textContent=s?'Guardar perfil':'Lưu hồ sơ';pAvImg.src=topAvBtn.src;pNm.value=cfg.name||'';pDob.value=cfg.dob||'';pGen.value=cfg.gen||'Nam';pChar.value=cfg.char||'';pBio.value=cfg.bio||'';profModal.classList.add('show');}
+async function upAvatar(el){let f=el.files[0];if(!f)return;tChgAv.textContent='Đang tải...';let fd=new FormData();fd.append('file',f);fd.append('upload_preset','appchat');let r=await fetch(['https','://','api','.','cloudinary','.','com'].join('')+'/v1_1/nc8qmax0/image/upload',{method:'POST',body:fd}).then(x=>x.json());if(r.secure_url){pAvImg.src=r.secure_url;tChgAv.textContent='✅ Xong!';}}
+function saveProf(){cfg.av=pAvImg.src;if(pNm.value.trim())cfg.name=pNm.value.trim();cfg.dob=pDob.value;cfg.gen=pGen.value;cfg.char=pChar.value.trim();cfg.bio=pBio.value.trim();localStorage.setItem('appchat_cfg',JSON.stringify(cfg));topAvBtn.src=cfg.av;profModal.classList.remove('show');}
 function setRpl(n,t){rplData={name:n,txt:t.slice(0,60)};rplTxt.textContent='↩ Trả lời '+n+': '+rplData.txt;rplBar.style.display='flex';inp.focus();}
 function clearRpl(){rplData=null;rplBar.style.display='none';}
 function dict0AI(txt){let t=txt.trim(),low=t.toLowerCase();if(DICT[low])return{tr:DICT[low],mode:'⚡ 0-AI'};let keys=Object.keys(DICT).filter(k=>k.length>=3).sort((a,b)=>b.length-a.length),s=t,hit=false;for(let k of keys){let re=new RegExp('(?<![a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z0-9])','gi');if(re.test(s)){s=s.replace(re,DICT[k]);hit=true;}}return hit?{tr:s,mode:'⚡ 0-AI'}:null;}
-async function translateMsg(txt,srcLang){let dst=srcLang==='vi'?'es':'vi',d0=dict0AI(txt);if(d0&&!cfg.key)return d0;if(!cfg.key)return{tr:txt,mode:'Gốc'};let sys=dst==='es'?'Dich tieng Viet sang tieng Tay Ban Nha Argentina chat game MU Online ngan gon khong dau sac, giu nguyen BC/DS/CC/Dark/exe/IGN, chi tra ve cau dich.':'Dich sang tieng Viet co dau tu nhien game thu MU Online ARGMU, giu nguyen BC/DS/CC/Dark/exe/IGN, chi tra ve cau dich.';try{let r=await fetch('https://generativelanguage.'+'googleapis.com'+'/v1beta/models/gemini-flash-lite-latest:generateContent?key='+encodeURIComponent(cfg.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{parts:[{text:txt}]}],generationConfig:{temperature:0.3}})});if(r.ok){let j=await r.json(),out=j?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();if(out)return{tr:out,mode:'✨ AI'};}}catch(e){}return d0||{tr:txt,mode:'Gốc'};}
-function renderMsg(m){let me=m.name===cfg.name,d=document.createElement('div');d.className='msg '+(me?'me':'ot')+(m.media?' is-media':'');let showMain=(m.lang===cfg.lang)?m.orig:(m.tr||m.orig),showSub=(m.tr&&m.tr.trim()!==m.orig.trim())?((m.lang===cfg.lang)?m.tr:m.orig):'';let svgVN=`<svg width="19" height="14" viewBox="0 0 36 26"><rect width="36" height="26" rx="4" fill="#DA251D"/><path fill="#FFCD00" d="M18 5.2l2.18 6.7h7.05l-5.7 4.14 2.18 6.7L18 18.6l-5.71 4.14 2.18-6.7-5.7-4.14h7.05z"/></svg>`,svgAR=`<svg width="19" height="14" viewBox="0 0 36 26"><clipPath id="ca"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#ca)"><rect width="36" height="8.7" fill="#74ACDF"/><rect y="8.7" width="36" height="8.6" fill="#FFF"/><rect y="17.3" width="36" height="8.7" fill="#74ACDF"/><circle cx="18" cy="13" r="3.1" fill="#F6B40E" stroke="#85340A" stroke-width=".6"/></g></svg>`,flag=`<span class="flag-ic">${m.lang==='es'?svgAR:svgVN}</span>`,tm=new Date((m.ts||Date.now()/1000)*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if(m.media){let el=m.mtype==='video'?`<video class="media" src="${m.media}" controls playsinline></video>`:`<img class="media" src="${m.media}" onclick="window.open('${m.media}','_blank')">`;d.innerHTML=`${!me?`<div class="sender" style="margin-bottom:4px">${flag} ${m.name}</div>`:''}<div class="mwrap"><span class="mbadge">HD</span>${el}</div><div class="mtime-row"><span class="mtime-pill">${tm}</span></div>`;}else{let safeTxt=showMain.replace(/["'<>]/g,'');d.innerHTML=`<div class="meta-top"><span class="sender">${flag} ${m.name}</span><span><span class="badge">${m.mode||''}</span><button class="btn-rpl" data-n="${m.name}" data-t="${safeTxt}" onclick="setRpl(this.dataset.n,this.dataset.t)" title="Trả lời">↩</button></span></div>${m.rpl?`<div class="rpl-q">↩ <b>${m.rpl.name}</b>: ${m.rpl.txt}</div>`:''}<div>${showMain}</div>${showSub?`<div class="orig">${showSub}</div>`:''}<div class="time">${tm}</div>`;}chat.appendChild(d);chat.scrollTop=chat.scrollHeight;if(!me){try{new Audio('https://mixkit.co').play().catch(()=>{});}catch(e){}}}
+async function translateMsg(txt,srcLang){let dst=srcLang==='vi'?'es':'vi',d0=dict0AI(txt);if(d0&&!cfg.key)return d0;if(!cfg.key)return{tr:txt,mode:'Gốc'};let sys=dst==='es'?'Dich tieng Viet sang tieng Tay Ban Nha Argentina chat game MU Online ngan gon khong dau sac, giu nguyen BC/DS/CC/Dark/exe/IGN, chi tra ve cau dich.':'Dich sang tieng Viet co dau tu nhien game thu MU Online ARGMU, giu nguyen BC/DS/CC/Dark/exe/IGN, chi tra ve cau dich.';try{let gUrl='https://generativelanguage.'+'googleapis.com'+'/v1beta/models/gemini-flash-lite-latest:generateContent?key='+encodeURIComponent(cfg.key);let r=await fetch(gUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{parts:[{text:txt}]}],generationConfig:{temperature:0.3}})});if(r.ok){let j=await r.json(),out=j?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();if(out)return{tr:out,mode:'✨ AI'};}}catch(e){}return d0||{tr:txt,mode:'Gốc'};}
+const reBigEmj=/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s){1,12}$/u;
+function renderMsg(m){let me=m.name===cfg.name,d=document.createElement('div');d.className='msg '+(me?'me':'ot')+(m.media?' is-media':'');let showMain=(m.lang===cfg.lang)?m.orig:(m.tr||m.orig),showSub=(m.tr&&m.tr.trim()!==m.orig.trim())?((m.lang===cfg.lang)?m.tr:m.orig):'';let svgVN=`<svg width="18" height="13" viewBox="0 0 36 26"><rect width="36" height="26" rx="4" fill="#DA251D"/><path fill="#FFCD00" d="M18 5.2l2.18 6.7h7.05l-5.7 4.14 2.18 6.7L18 18.6l-5.71 4.14 2.18-6.7-5.7-4.14h7.05z"/></svg>`,svgAR=`<svg width="18" height="13" viewBox="0 0 36 26"><clipPath id="ca"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#ca)"><rect width="36" height="8.7" fill="#74ACDF"/><rect y="8.7" width="36" height="8.6" fill="#FFF"/><rect y="17.3" width="36" height="8.7" fill="#74ACDF"/><circle cx="18" cy="13" r="3.1" fill="#F6B40E" stroke="#85340A" stroke-width=".6"/></g></svg>`,flag=`<span class="flag-ic">${m.lang==='es'?svgAR:svgVN}</span>`,tm=new Date((m.ts||Date.now()/1000)*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if(m.media){let el=m.mtype==='video'?`<video class="media" src="${m.media}" controls playsinline></video>`:`<img class="media" src="${m.media}" onclick="window.open('${m.media}','_blank')">`;d.innerHTML=`${!me?`<div class="sender" style="margin-bottom:4px">${flag} ${m.name}</div>`:''}<div class="mwrap"><span class="mbadge">HD</span>${el}</div><div class="mtime-row"><span class="mtime-pill">${tm}</span></div>`;}else{let safeTxt=showMain.replace(/["'<>]/g,''),isBig=!m.rpl&&!/[a-zA-Z0-9À-ỹ]/.test(showMain)&&reBigEmj.test(showMain.trim());d.innerHTML=`<div class="meta-top"><span class="sender">${flag} ${m.name}</span><span><span class="badge">${m.mode||''}</span><button class="btn-rpl" data-n="${m.name}" data-t="${safeTxt}" onclick="setRpl(this.dataset.n,this.dataset.t)" title="Trả lời">↩</button></span></div>${m.rpl?`<div class="rpl-q">↩ <b>${m.rpl.name}</b>: ${m.rpl.txt}</div>`:''}<div class="${isBig?'big-emj':''}">${showMain}</div>${showSub&&!isBig?`<div class="orig">${showSub}</div>`:''}<div class="time">${tm}</div>`;}chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
 async function sendMsg(){let t=inp.value.trim();if(!ws||ws.readyState!==1)return;if(!t){ws.send(JSON.stringify({name:cfg.name||'Guest',lang:cfg.lang||'vi',orig:'👍',tr:'👍',mode:'⚡ 0-AI',rpl:rplData}));clearRpl();return;}inp.value='';btnSend.textContent='👍';let ck=(cfg.lang||'vi')+':'+t.toLowerCase(),res=CACHE[ck]?{tr:CACHE[ck],mode:'⚡ Cache'}:await translateMsg(t,cfg.lang||'vi');if(res.mode==='✨ AI'){CACHE[ck]=res.tr;localStorage.setItem('appchat_cache',JSON.stringify(CACHE));}ws.send(JSON.stringify({name:cfg.name||'Guest',lang:cfg.lang||'vi',orig:t,tr:res.tr,mode:res.mode,rpl:rplData}));clearRpl();}
-function upMedia(el){let f=el.files[0];if(!f)return;let fd=new FormData();fd.append('file',f);fd.append('upload_preset',cfg.preset||'appchat');let xhr=new XMLHttpRequest();xhr.open('POST','https://api.'+'cloudinary.com'+'/v1_1/'+encodeURIComponent(cfg.cloud||'nc8qmax0')+'/auto/upload');xhr.upload.onprogress=e=>{if(e.lengthComputable)prog.style.width=Math.round(e.loaded*100/e.total)+'%';};xhr.onload=()=>{prog.style.width='0%';if(xhr.status===200){let j=JSON.parse(xhr.responseText);ws.send(JSON.stringify({name:cfg.name||'Guest',lang:cfg.lang||'vi',orig:f.type.startsWith('video')?'🎬 Video':'📷 Ảnh HD',tr:'',mode:'HD',media:j.secure_url,mtype:f.type.startsWith('video')?'video':'image'}));}else alert('Loi upload Cloudinary!');};xhr.send(fd);el.value='';}
-const EMJS=['😂','🤣','😭','😍','🥰','😎','😤','😡','😱','🤔','😴','💀','👍','👎','❤️','🔥','🎉','🙏','🤝','💪','⚔️','🛡️','💎','👑','🐉','🍀','🍻','✅','❌','⚡'];EMJS.forEach(e=>{let s=document.createElement('span');s.textContent=e;s.onclick=()=>{inp.value+=e;btnSend.textContent='➤';inp.focus();};emjBox.appendChild(s);});function toggleEmj(){emjBox.style.display=emjBox.style.display==='grid'?'none':'grid';}document.addEventListener('click',e=>{if(!e.target.closest('#emjBox')&&!e.target.closest('.btn-emj'))emjBox.style.display='none';});
-function connectWS(){let proto=location.protocol==='https:'?'wss://':'ws://';ws=new WebSocket(proto+location.host+'/ws');ws.onopen=()=>{st.textContent='Trực tuyến • 1 người';};ws.onmessage=e=>{let d=JSON.parse(e.data); if(window.saveLocalHist) window.saveLocalHist(d);if(d.sys==='online'){st.textContent='Trực tuyến • '+d.count+' người';return;}renderMsg(d);};ws.onclose=()=>{st.textContent='Mất kết nối, đang thử lại...';setTimeout(connectWS,2000);};}
+function upMedia(el){let f=el.files[0];if(!f)return;let fd=new FormData();fd.append('file',f);fd.append('upload_preset','appchat');let xhr=new XMLHttpRequest();xhr.open('POST',['https','://','api','.','cloudinary','.','com'].join('')+'/v1_1/nc8qmax0/auto/upload');xhr.upload.onprogress=e=>{if(e.lengthComputable)prog.style.width=Math.round(e.loaded*100/e.total)+'%';};xhr.onload=()=>{prog.style.width='0%';if(xhr.status===200){let j=JSON.parse(xhr.responseText);ws.send(JSON.stringify({name:cfg.name||'Guest',lang:cfg.lang||'vi',orig:f.type.startsWith('video')?'🎬 Video':'📷 Ảnh HD',tr:'',mode:'HD',media:j.secure_url,mtype:f.type.startsWith('video')?'video':'image'}));}else alert('Lỗi upload Cloudinary!');};xhr.send(fd);el.value='';}
+const EMJS=['😂','🤣','😭','😍','🥰','😎','😤','😡','😱','🤔','😴','💀','👍','👎','❤️','🔥','🎉','🙏','🤝','💪','⚔️','🛡️','💎','👑','🐉','🍀','🍻','✅','❌','⚡'];EMJS.forEach(e=>{let s=document.createElement('span');s.textContent=e;s.onclick=()=>{inp.value+=e;btnSend.textContent='➤';inp.focus();};emjBox.appendChild(s);});
+function toggleEmj(){emjBox.style.display=emjBox.style.display==='grid'?'none':'grid';}
+function saveLocalHist(m){if(!m||m.sys)return;let h=JSON.parse(localStorage.getItem(HK)||'[]'),k=m.id||(m.ts+'_'+(m.orig||''));if(!h.some(x=>(x.id||(x.ts+'_'+(x.orig||'')))===k)){h.push(m);if(h.length>500)h=h.slice(-500);try{localStorage.setItem(HK,JSON.stringify(h));}catch(e){}}}
+JSON.parse(localStorage.getItem(HK)||'[]').forEach(renderMsg);
+setTimeout(()=>{blSub.textContent='Máy chủ đang khởi động (15-30s)...';blSkip.style.display='inline-block';},4000);
+function connectWS(){let proto=location.protocol==='https:'?'wss://':'ws://';ws=new WebSocket(proto+location.host+'/ws');ws.onopen=()=>{bootLoader.style.display='none';st.textContent='Trực tuyến • 1 người';};ws.onmessage=e=>{let d=JSON.parse(e.data);if(d.sys==='online'){st.textContent='Trực tuyến • '+d.count+' người';return;}let h=JSON.parse(localStorage.getItem(HK)||'[]'),k=d.id||(d.ts+'_'+(d.orig||''));if(!h.some(x=>(x.id||(x.ts+'_'+(x.orig||'')))===k)){saveLocalHist(d);renderMsg(d);}};ws.onclose=()=>{st.textContent='Mất kết nối, đang thử lại...';setTimeout(connectWS,2000);};}
 connectWS();
-</script>
-<script>
-(function(){
-  const HK = 'appchat_hist_500';
-  window.getLocalHist = function(){
-    try { return JSON.parse(localStorage.getItem(HK) || '[]'); } catch(e){ return []; }
-  };
-  window.saveLocalHist = function(msg){
-    if(!msg || msg.sys) return;
-    let h = window.getLocalHist();
-    const key = msg.id || (msg.ts + '_' + (msg.txt || msg.url || ''));
-    if(!h.some(x => (x.id || (x.ts + '_' + (x.txt || x.url || ''))) === key)){
-      h.push(msg);
-      if(h.length > 500) h = h.slice(-500);
-      try { localStorage.setItem(HK, JSON.stringify(h)); } catch(e){}
-    }
-  };
-})();
-</script>
-
-<script id="zalo-ui-script">
-(function(){
-  const SVG_VN='<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d"/><polygon points="15,4 16.76,9.41 22.46,9.41 17.85,12.76 19.61,18.18 15,14.83 10.39,18.18 12.15,12.76 7.54,9.41 13.24,9.41" fill="#ff0"/></svg>';
-  const SVG_AR='<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="6.67" y="0" fill="#74acdf"/><rect width="30" height="6.67" y="6.67" fill="#fff"/><rect width="30" height="6.67" y="13.33" fill="#74acdf"/><circle cx="15" cy="10" r="2.3" fill="#f6b40e"/></svg>';
-  const T={
-    vi:{cfg:"⚙ Cấu hình AppChat",name:"Tên hiển thị...",key:"Key Gemini cá nhân (tách IP riêng)...",save:"Lưu & Vào Phòng Chat",msg:"Nhập tin nhắn...",m1:"👤 Thông tin & Cấu hình",m2:"🌐 Đổi sang Español (AR)",m3:"🗄️ Xóa lịch sử (500 tin)",m4:"🚪 Đăng xuất / Đổi tên",ok:"Đã xóa lịch sử trên máy này!"},
-    es:{cfg:"⚙ Configuración de AppChat",name:"Tu nombre...",key:"Clave Gemini personal (IP propia)...",save:"Guardar y Entrar al Chat",msg:"Escribe un mensaje...",m1:"👤 Perfil y Configuración",m2:"🌐 Cambiar a Tiếng Việt (VN)",m3:"🗄️ Borrar historial (500 msgs)",m4:"🚪 Cerrar sesión / Cambiar nombre",ok:"¡Historial local borrado!"}
-  };
-  const getL=()=>((localStorage.getItem('appchat_lang')||localStorage.getItem('lang')||'vi').match(/ar|es/i)?'es':'vi');
-  window.applyAppLang=function(l){
-    localStorage.setItem('appchat_lang',l);const t=T[l];
-    const sel=document.querySelector('select');
-    if(sel){for(let o of sel.options){if((l=='es'&&/ar|es|argentina/i.test(o.value+o.text))||(l=='vi'&&/vi|vn|việt/i.test(o.value+o.text))){sel.value=o.value;break;}}sel.dispatchEvent(new Event('change',{bubbles:true}));}
-    document.querySelectorAll('h1,h2,h3,h4,div,span').forEach(e=>{if(!e.children.length){let s=e.textContent.trim();if(/Cấu hình AppChat|Configuración de AppChat/.test(s))e.textContent=t.cfg;if(s=='Gốc'||s=='Original')e.textContent=l=='es'?'Original':'Gốc';}});
-    document.querySelectorAll('input').forEach(i=>{let v=i.value.trim(),p=(i.placeholder||'').toLowerCase(),id=(i.id||'').toLowerCase();if(v=='nc8qmax0'||v=='appchat'){i.style.display='none';return;}if(/key|gemini|clave/.test(p+id))i.placeholder=t.key;else if(/msg|inp|txt/.test(id))i.placeholder=t.msg;else if(/tên|nombre|name|user/.test(p+id))i.placeholder=t.name;});
-    document.querySelectorAll('button').forEach(b=>{if(/Lưu & Vào|Guardar y Entrar/.test(b.textContent))b.textContent=t.save;});
-    document.querySelectorAll('.flag-btn').forEach(b=>b.classList.toggle('active',b.dataset.l==l));
-    let m=document.getElementById('zaloMenu');
-    if(m){m.innerHTML=`<div class="zm-item" id="zm1">${t.m1}</div><div class="zm-item" id="zm2">${t.m2}</div><div class="zm-item" id="zm3">${t.m3}</div><div class="zm-sep"></div><div class="zm-item zm-danger" id="zm4">${t.m4}</div>`;
-      document.getElementById('zm1').onclick=()=>{m.classList.remove('show');let md=document.querySelector('#cfgModal,.modal,[id*="cfg"]');if(md)md.style.display='flex';};
-      document.getElementById('zm2').onclick=()=>{m.classList.remove('show');window.applyAppLang(l=='vi'?'es':'vi');};
-      document.getElementById('zm3').onclick=()=>{m.classList.remove('show');localStorage.removeItem('appchat_hist_500');alert(t.ok);location.reload();};
-      document.getElementById('zm4').onclick=()=>{m.classList.remove('show');localStorage.removeItem('appchat_user');localStorage.removeItem('username');location.reload();};
-    }
-  };
-  window.addEventListener('DOMContentLoaded',()=>{
-    const sel=document.querySelector('select');
-    if(sel&&!document.getElementById('flagPickBox')){
-      sel.style.display='none';
-      const box=document.createElement('div');box.id='flagPickBox';box.className='flag-pick';
-      box.innerHTML=`<div class="flag-btn" data-l="vi">${SVG_VN}<span>Tiếng Việt</span></div><div class="flag-btn" data-l="es">${SVG_AR}<span>Español (AR)</span></div>`;
-      sel.parentNode.insertBefore(box,sel);
-      box.querySelectorAll('.flag-btn').forEach(b=>b.onclick=()=>window.applyAppLang(b.dataset.l));
-    }
-    let m=document.createElement('div');m.id='zaloMenu';document.body.appendChild(m);
-    window.applyAppLang(getL());
-    document.querySelectorAll('button,span,div').forEach(e=>{if(!e.children.length&&e.textContent.trim()=='⚙'){e.style.cursor='pointer';e.addEventListener('click',ev=>{ev.stopPropagation();m.classList.toggle('show');},true);}});
-    document.addEventListener('click',()=>m.classList.remove('show'));
-  });
-})();
-</script>
-<script id="zalo-hide-cloud">
-setInterval(function(){
-  document.querySelectorAll('input').forEach(function(i){
-    var v=(i.value||'').trim(),id=(i.id||'').toLowerCase(),ph=(i.placeholder||'').toLowerCase();
-    if(v==='nc8qmax0'||v==='appchat'||/cloud|preset|cname/.test(id+ph)){
-      i.style.setProperty('display','none','important');
-      if(i.previousElementSibling && i.previousElementSibling.tagName==='LABEL') i.previousElementSibling.style.display='none';
-    }
-  });
-}, 250);
-</script>
-<script id="zalo-key-modal-js">
-(function(){
-  const KT={
-    vi:{btn0:"🔑 Cài đặt Key Gemini (Chưa có)",btn1:"🔑 Key Gemini cá nhân (Đã lưu ✅)",title:"🔑 Thiết lập Key Gemini Miễn Phí",guide:"<b>Hướng dẫn lấy Key trong 30 giây:</b><br>1. Bấm nút xanh bên dưới để mở Google AI Studio.<br>2. Đăng nhập Gmail → bấm <b>Create API key</b>.<br>3. Copy mã bắt đầu bằng <code>AIza...</code> và dán vào ô dưới:",link:"🌐 Mở trang lấy Key Google AI Studio",ph:"Dán mã Key Gemini (AIza...) vào đây...",ok:"Xác nhận",cancel:"Hủy"},
-    es:{btn0:"🔑 Configurar Clave Gemini (Vacío)",btn1:"🔑 Clave Gemini personal (Guardada ✅)",title:"🔑 Configurar Clave Gemini Gratis",guide:"<b>Cómo obtener tu clave en 30 segundos:</b><br>1. Toca el botón azul para abrir Google AI Studio.<br>2. Inicia sesión con Gmail → toca <b>Create API key</b>.<br>3. Copia el código (<code>AIza...</code>) y pégalo abajo:",link:"🌐 Abrir Google AI Studio (Obtener Clave)",ph:"Pega tu clave Gemini (AIza...) aquí...",ok:"Confirmar",cancel:"Cancelar"}
-  };
-  const gl=()=>((localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i)?'es':'vi');
-  function findOrigKeyInp(){
-    return Array.from(document.querySelectorAll('input')).find(i=>/key|gemini|clave/i.test((i.id||'')+(i.placeholder||'')) && i.id!=='kpInput');
-  }
-  function syncKeyUI(){
-    const orig=findOrigKeyInp(); if(!orig) return;
-    orig.style.setProperty('display','none','important');
-    let btn=document.getElementById('btnOpenKey');
-    if(!btn){
-      btn=document.createElement('button'); btn.type='button'; btn.id='btnOpenKey';
-      orig.parentNode.insertBefore(btn,orig);
-      btn.onclick=()=>{
-        const t=KT[gl()];
-        document.getElementById('kpTitle').textContent=t.title;
-        document.getElementById('kpGuide').innerHTML=t.guide+'<div style="display:flex;gap:6px;margin-top:8px"><a class="kp-link" style="margin:0;flex:1;text-align:center" href="'+window.getKeyUrl()+'" target="_blank" rel="noreferrer">'+t.link+'</a><button type="button" onclick="navigator.clipboard.writeText(window.getKeyUrl());this.textContent=\'✅ Đã Copy!\';" style="padding:6px 10px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer">📋 Copy Link</button></div><div style="margin-top:6px;font-size:12px;color:#0052cc;font-weight:600;word-break:break-all">'+window.getKeyUrl()+'</div>';
-        const inp=document.getElementById('kpInput'); inp.placeholder=t.ph; inp.value=orig.value||'';
-        document.getElementById('kpOk').textContent=t.ok; document.getElementById('kpCancel').textContent=t.cancel;
-        document.getElementById('keyPop').classList.add('show');
-      };
-    }
-    const t=KT[gl()];
-    btn.textContent=(orig.value&&orig.value.trim().length>10)?t.btn1:t.btn0;
-  }
-  window.addEventListener('DOMContentLoaded',()=>{
-    const pop=document.createElement('div'); pop.id='keyPop';
-    pop.innerHTML='<div class="kp-card"><div class="kp-title" id="kpTitle"></div><div class="kp-guide" id="kpGuide"></div><input id="kpInput" type="text" autocomplete="off"><div class="kp-acts"><button type="button" id="kpCancel"></button><button type="button" id="kpOk"></button></div></div>';
-    document.body.appendChild(pop);
-    document.getElementById('kpCancel').onclick=()=>pop.classList.remove('show');
-    document.getElementById('kpOk').onclick=()=>{
-      const orig=findOrigKeyInp(), val=document.getElementById('kpInput').value.trim();
-      if(orig){ orig.value=val; orig.dispatchEvent(new Event('input',{bubbles:true})); orig.dispatchEvent(new Event('change',{bubbles:true})); }
-      pop.classList.remove('show'); syncKeyUI();
-    };
-    setInterval(syncKeyUI,300);
-  });
-})();
-</script>
-<script id="zalo-big-emoji">
-(function(){
-  const reEmj = /^(?:\p{Extended_Pictographic}|️|‍|\s){1,12}$/u;
-  function boostEmoji(){
-    document.querySelectorAll('.msg, .bubble').forEach(b => {
-      if(b.dataset.emjChecked) return;
-      b.dataset.emjChecked = '1';
-      b.querySelectorAll('div, p, span').forEach(el => {
-        if(el.children.length === 0){
-          const txt = el.textContent.trim();
-          if(txt && !/[a-zA-Z0-9À-ỹ]/.test(txt) && reEmj.test(txt) && [...txt.replace(/\s/g,'')].length <= 4){
-            el.style.setProperty('font-size', '32px', 'important'); el.style.setProperty('font-family','"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif','important');
-            el.style.setProperty('line-height', '1.2', 'important');
-            el.style.setProperty('display', 'block', 'important');
-            el.style.setProperty('text-align', 'center', 'important');
-            el.style.setProperty('padding', '4px 6px', 'important');
-          }
-        }
-      });
-    });
-  }
-  setInterval(boostEmoji, 300);
-})();
-</script>
-<script id="zalo-status-dark">
-setInterval(function(){
-  document.querySelectorAll('header div, header span, .hdr div, .hdr span, #hdr div, #hdr span').forEach(function(el){
-    if(el.children.length === 0){
-      var t = el.textContent.trim();
-      if(/Trực tuyến|En línea|Đang kết nối|Conectando|Mất kết nối|Desconectado|người|personas/i.test(t) && !/AppChat/i.test(t)){
-        el.style.setProperty('color', '#15803d', 'important');
-        el.style.setProperty('font-weight', '600', 'important');
-        el.style.setProperty('opacity', '1', 'important');
-      }
-    }
-  });
-}, 400);
-</script>
-
-<script id="zalo-auto-login-prompt">
-window.addEventListener('DOMContentLoaded', function(){
-  setTimeout(function(){
-    var st = Array.from(document.querySelectorAll('header div,header span,.hdr div,.hdr span,#hdr div,#hdr span')).find(e=>!e.children.length && /Đang kết nối|Conectando/i.test(e.textContent));
-    var ni = Array.from(document.querySelectorAll('input')).find(i=>/tên|nombre|name|user/i.test((i.id||'')+(i.placeholder||'')));
-    if(st && ni && !ni.value.trim()){
-      var md = document.querySelector('#cfgModal,.modal,[id*="cfg"]');
-      if(md) md.style.display = 'flex';
-    }
-  }, 1500);
-});
-</script>
-
-<script id="zalo-boot-loader-js">
-(function(){
-  const es=(localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i);
-  const d=document.createElement('div'); d.id='bootLoader';
-  d.innerHTML='<div class="bl-logo">AC</div><div class="bl-spin"></div><div class="bl-txt">'+(es?'Conectando a AppChat...':'Đang kết nối AppChat...')+'</div><div class="bl-sub" id="blSub">'+(es?'Esperando respuesta del servidor...':'Đang chờ máy chủ phản hồi (15-30s nếu ngủ đông)...')+'</div>';
-  document.body.appendChild(d);
-
-  // Tu dong kich hoat ket noi WebSocket neu app chua tu chay
-  function kickWS(){
-    if(window._wsActive) return;
-    const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
-    const ws = new WebSocket(proto + location.host + '/ws');
-    ws.onopen = () => {
-      window._wsActive = true;
-      document.querySelectorAll('header div,header span,.hdr div,.hdr span,#hdr div,#hdr span').forEach(e=>{
-        if(!e.children.length && /Đang kết nối|Conectando/i.test(e.textContent)) e.textContent = es ? '● En línea' : '● Trực tuyến';
-      });
-    };
-    ws.onclose = () => { window._wsActive = false; setTimeout(kickWS, 2500); };
-  }
-  setTimeout(kickWS, 1200);
-
-  const iv=setInterval(()=>{
-    const ok = window._wsActive || Array.from(document.querySelectorAll('header div,header span,.hdr div,.hdr span,#hdr div,#hdr span')).some(e=>!e.children.length && /Trực tuyến|En línea/i.test(e.textContent));
-    if(ok){
-      d.classList.add('hide'); clearInterval(iv); setTimeout(()=>d.remove(),250);
-      // Neu chua co ten thi tu dong mo bang Dang nhap Google / Nhap ten ngay sau khi vao
-      const inp = document.querySelector('#cfgModal input[type="text"], .modal input[type="text"], [id*="cfg"] input[type="text"]');
-      if(inp && !inp.value.trim()){
-        const md = document.querySelector('#cfgModal, .modal, [id*="cfg"]');
-        if(md) md.style.setProperty('display','flex','important');
-      }
-    }
-  }, 250);
-})();
-</script>
-
-<script id="zalo-gmail-silent-admin">
-(function(){
-  const CID = "1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp" + ".apps.googleusercontent.com";
-  const ADMIN_MAIL = "trinhtuananhkg2016@gmail.com";
-  window._srvKeyUrl = ["https","://","aistudio",".","google",".","com","/app/apikey"].join("");
-  fetch('/api/cfg').then(r=>r.json()).then(d=>{ if(d && d.key_url) window._srvKeyUrl = d.key_url; }).catch(()=>{});
-  window.getKeyUrl = function(){ return window._srvKeyUrl; };
-
-  function parseJwt(t){ try{ return JSON.parse(decodeURIComponent(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''))); }catch(e){ return null; } }
-  function isAdmin(){ return (localStorage.getItem('appchat_g_email')||'').toLowerCase() === ADMIN_MAIL; }
-
-  function mountG(){
-    const box = document.querySelector('#cfgModal > div, .modal-content, .cfg-card, .box');
-    if(!box || document.getElementById('gSignWrap')) return;
-    const h = box.querySelector('h1,h2,h3');
-    const w = document.createElement('div');
-    w.id = 'gSignWrap';
-    w.style.cssText = 'margin:10px 0 6px;display:flex;flex-direction:column;align-items:center;gap:6px;';
-    const em = localStorage.getItem('appchat_g_email') || '';
-    w.innerHTML = '<div id="gBtnReal"></div><div id="gUserBadge" style="font-size:12.5px;color:#15803d;font-weight:600">'+(em ? '✅ '+em : '')+'</div>';
-    if(h && h.nextSibling) box.insertBefore(w, h.nextSibling); else box.prepend(w);
-    const tryRender = setInterval(()=>{
-      if(window.google && google.accounts && google.accounts.id){
-        clearInterval(tryRender);
-        google.accounts.id.initialize({
-          client_id: CID,
-          callback: (res)=>{
-            const u = parseJwt(res.credential); if(!u) return;
-            localStorage.setItem('appchat_g_email', u.email||'');
-            localStorage.setItem('appchat_g_avatar', u.picture||'');
-            const inp = box.querySelector('input[type="text"], input:not([type])');
-            if(inp){ inp.value = u.name; inp.dispatchEvent(new Event('input',{bubbles:true})); }
-            document.getElementById('gUserBadge').textContent = '✅ ' + u.email;
-          }
-        });
-        google.accounts.id.renderButton(document.getElementById('gBtnReal'), {theme:'outline', size:'large', width:280, text:'signin_with'});
-      }
-    }, 300);
-  }
-
-  setInterval(()=>{
-    mountG();
-    const m = document.getElementById('zaloMenu');
-    if(!m) return;
-    let admBtn = document.getElementById('zmAdmin');
-    if(isAdmin()){
-      if(!admBtn){
-        admBtn = document.createElement('div');
-        admBtn.id = 'zmAdmin'; admBtn.className = 'zm-item';
-        admBtn.textContent = '🔗 Sửa Link lấy Key';
-        admBtn.onclick = ()=>{
-          m.classList.remove('show');
-          const nu = prompt('Dán đường link lấy Key mới (áp dụng cho toàn bộ người dùng):', window.getKeyUrl());
-          if(nu && nu.trim()){
-            fetch('/api/cfg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:ADMIN_MAIL,key_url:nu.trim()})})
-            .then(r=>r.json()).then(d=>{ if(d.ok){ window._srvKeyUrl = d.cfg.key_url; alert('✅ Đã cập nhật Link lấy Key cho toàn phòng chat!'); } });
-          }
-        };
-        m.insertBefore(admBtn, m.querySelector('.zm-sep'));
-      }
-    } else if(admBtn){ admBtn.remove(); }
-  }, 400);
-})();
-</script>
-<style id="zalo-login-gate-css">
-#loginGate{position:fixed;inset:0;background:#f4f5f7;z-index:999999;display:none;align-items:center;justify-content:center;padding:16px}
-#loginGate.show{display:flex}
-.lg-card{background:#fff;width:100%;max-width:360px;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.12);border:1px solid #e5e7eb}
-.lg-logo{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#0068ff,#00a884);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
-.lg-title{font-size:20px;font-weight:800;color:#0f172a;margin-bottom:6px}
-.lg-sub{font-size:13.5px;color:#64748b;margin-bottom:20px}
-#gGateBtn{display:flex;justify-content:center;min-height:44px}
-</style>
-<script id="zalo-login-gate-js">
-(function(){
-  const CID="1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp"+".apps.googleusercontent.com";
-  function parseJwt(t){ try{ return JSON.parse(decodeURIComponent(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''))); }catch(e){ return null; } }
-  window.addEventListener('DOMContentLoaded',()=>{
-    const g=document.createElement('div'); g.id='loginGate';
-    g.innerHTML='<div class="lg-card"><div class="lg-logo">AC</div><div class="lg-title">AppChat ARGMU</div><div class="lg-sub">Đăng nhập bằng Gmail để vào phòng chat<br><span style="font-size:12px">Inicia sesión con Gmail para entrar</span></div><div id="gGateBtn"><button type="button" id="gFallbackBtn" onclick="window.doGoogleLogin()" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;width:270px;height:44px;border-radius:22px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08)"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Đăng nhập bằng Google</button></div></div>';
-    document.body.appendChild(g);
-    function checkGate(){
-      const em=localStorage.getItem('appchat_g_email')||'';
-      if(!em) g.classList.add('show'); else g.classList.remove('show');
-    }
-    checkGate();
-    const iv=setInterval(()=>{
-      if(window.google && google.accounts && google.accounts.id){
-        clearInterval(iv);
-        google.accounts.id.initialize({
-          client_id: CID,
-          callback: (res)=>{
-            const u=parseJwt(res.credential); if(!u) return;
-            localStorage.setItem('appchat_g_email', u.email||'');
-            localStorage.setItem('appchat_g_avatar', u.picture||'');
-            const ni=Array.from(document.querySelectorAll('input')).find(i=>i.type==='text'||!i.type);
-            if(ni){ ni.value=u.name; ni.dispatchEvent(new Event('input',{bubbles:true})); }
-            const sb=Array.from(document.querySelectorAll('button')).find(b=>/Lưu & Vào|Guardar y Entrar/i.test(b.textContent));
-            if(sb) sb.click();
-            checkGate();
-          }
-        });
-        google.accounts.id.renderButton(document.getElementById('gGateBtn'),{theme:'filled_blue',size:'large',width:280,shape:'pill'});
-      }
-    },300);
-    // Khi bam Dang xuat thi xoa ca email de quay ve cong dang nhap
-    document.addEventListener('click',e=>{ if(e.target && e.target.id==='zm4'){ localStorage.removeItem('appchat_g_email'); localStorage.removeItem('appchat_g_avatar'); } },true);
-  });
-})();
-</script>
-<script id="zalo-av-profile-js">
-(function(){
-  const ADMIN_M="trinhtuananhkg2016@gmail.com";
-  const getP=()=>{ try{return JSON.parse(localStorage.getItem('appchat_profile')||'{}');}catch(e){return {};} };
-  const setP=o=>localStorage.setItem('appchat_profile',JSON.stringify(o));
-  const es=()=>(localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i);
-
-  window.addEventListener('DOMContentLoaded',()=>{
-    const hdr=document.querySelector('header,.hdr,#hdr,.top,#topBar');
-    if(hdr && !document.getElementById('topAvBtn')){
-      const img=document.createElement('img'); img.id='topAvBtn';
-      img.src=getP().av||localStorage.getItem('appchat_g_avatar')||'data:image/svg+xml,<svg xmlns="http://w3.org" viewBox="0 0 40 40"><rect width="40" height="40" fill="%230068ff"/><text x="50%" y="55%" font-size="18" fill="white" text-anchor="middle" font-family="sans-serif" font-weight="bold">AC</text></svg>';
-      hdr.insertBefore(img, hdr.firstChild);
-      const drop=document.createElement('div'); drop.id='avDrop'; document.body.appendChild(drop);
-      img.onclick=ev=>{
-        ev.stopPropagation();
-        const pr=getP(), nm=pr.name||localStorage.getItem('appchat_user')||'Thành viên';
-        const isAdm=(localStorage.getItem('appchat_g_email')||'').toLowerCase()===ADMIN_M;
-        drop.innerHTML=`<div class="avd-name">${nm}</div>
-          <div class="avd-item" id="avGoProf">${es()?'Tu perfil':'Hồ sơ của bạn'}</div>
-          <div class="avd-item" id="avGoSet">${es()?'Configuración':'Cài đặt'}</div>
-          ${isAdm?'<div class="avd-item" id="avGoAdm">🔗 Sửa Link lấy Key</div>':''}
-          <div class="avd-item avd-out" id="avGoOut">${es()?'Cerrar sesión':'Đăng xuất'}</div>`;
-        drop.classList.toggle('show');
-        document.getElementById('avGoProf').onclick=()=>{drop.classList.remove('show');openProf();};
-        document.getElementById('avGoSet').onclick=()=>{
-  drop.classList.remove('show');
-  if(typeof window.openCfg==='function') return window.openCfg();
-  const h=Array.from(document.querySelectorAll('h1,h2,h3,div,span')).find(e=>!e.children.length&&/Cấu hình AppChat|Configuración de AppChat/i.test(e.textContent));
-  if(h){ let p=h.parentElement; while(p&&p!==document.body){ if(getComputedStyle(p).position==='fixed'||p.id||p.className){ p.style.setProperty('display','flex','important'); p.classList.add('show','open'); } p=p.parentElement; } }
-};
-        if(isAdm) document.getElementById('avGoAdm').onclick=()=>{drop.classList.remove('show');const nu=prompt('Link lấy Key mới:',window.getKeyUrl());if(nu&&nu.trim())fetch('/api/cfg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:ADMIN_M,key_url:nu.trim()})}).then(r=>r.json()).then(d=>{if(d.ok){window._srvKeyUrl=d.cfg.key_url;alert('✅ Đã lưu!');}});};
-        document.getElementById('avGoOut').onclick=()=>{if(window.google&&google.accounts)try{google.accounts.id.disableAutoSelect();}catch(e){}['appchat_g_email','appchat_g_avatar','appchat_user','username'].forEach(k=>localStorage.removeItem(k));location.reload();};
-      };
-      document.addEventListener('click',()=>drop.classList.remove('show'));
-    }
-    const ov=document.createElement('div'); ov.id='zpOv'; ov.className='zp-ov';
-    ov.innerHTML=`<div class="zp-box"><div class="zp-hd"><span id="zpT"></span><span id="zpX" style="cursor:pointer;font-size:20px">✕</span></div>
-      <div class="zp-avw"><img id="zpImg"><label style="cursor:pointer;color:#0068ff;font-size:13px;font-weight:700">📷 <span id="zpChg"></span><input type="file" id="zpFile" accept="image/*" style="display:none"></label></div>
-      <label class="zp-lbl" id="lNm"></label><input class="zp-inp" id="pNm">
-      <label class="zp-lbl" id="lDob"></label><input class="zp-inp" id="pDob" type="date">
-      <label class="zp-lbl" id="lGen"></label><select class="zp-inp" id="pGen"><option value="Nam">Nam / Hombre</option><option value="Nữ">Nữ / Mujer</option><option value="Khác">Bí mật / Otro</option></select>
-      <label class="zp-lbl" id="lChar"></label><input class="zp-inp" id="pChar" placeholder="VD: DK - TuanAnh">
-      <label class="zp-lbl" id="lBio"></label><input class="zp-inp" id="pBio" maxlength="80">
-      <button class="zp-save" id="zpSave"></button></div>`;
-    document.body.appendChild(ov);
-    document.getElementById('zpX').onclick=()=>ov.classList.remove('show');
-    document.getElementById('zpFile').onchange=async function(){
-      const f=this.files[0]; if(!f) return;
-      document.getElementById('zpChg').textContent='Đang tải ảnh...';
-      const fd=new FormData(); fd.append('file',f); fd.append('upload_preset','appchat');
-      const r=await fetch('https://cloudinary.com',{method:'POST',body:fd}).then(x=>x.json());
-      if(r.secure_url){ document.getElementById('zpImg').src=r.secure_url; document.getElementById('zpChg').textContent='✅ Đã tải lên!'; }
-    };
-    window.openProf=function(){
-      const pr=getP(), s=es();
-      document.getElementById('zpT').textContent=s?'Tu perfil':'Hồ sơ của bạn';
-      document.getElementById('zpChg').textContent=s?'Cambiar avatar':'Đổi ảnh đại diện';
-      document.getElementById('lNm').textContent=s?'Nombre':'Tên hiển thị';
-      document.getElementById('lDob').textContent=s?'Fecha de nacimiento':'Ngày tháng năm sinh';
-      document.getElementById('lGen').textContent=s?'Género':'Giới tính';
-      document.getElementById('lChar').textContent=s?'Personaje ARGMU':'Tên nhân vật / Class ARGMU';
-      document.getElementById('lBio').textContent=s?'Biografía':'Giới thiệu ngắn';
-      document.getElementById('zpSave').textContent=s?'Guardar perfil':'Lưu hồ sơ';
-      document.getElementById('zpImg').src=document.getElementById('topAvBtn').src;
-      document.getElementById('pNm').value=pr.name||localStorage.getItem('appchat_user')||'';
-      document.getElementById('pDob').value=pr.dob||'';
-      document.getElementById('pGen').value=pr.gen||'Nam';
-      document.getElementById('pChar').value=pr.char||'';
-      document.getElementById('pBio').value=pr.bio||'';
-      ov.classList.add('show');
-    };
-    document.getElementById('zpSave').onclick=()=>{
-      const o={av:document.getElementById('zpImg').src,name:document.getElementById('pNm').value.trim(),dob:document.getElementById('pDob').value,gen:document.getElementById('pGen').value,char:document.getElementById('pChar').value.trim(),bio:document.getElementById('pBio').value.trim()};
-      setP(o); document.getElementById('topAvBtn').src=o.av;
-      if(o.name){ localStorage.setItem('appchat_user',o.name); const ni=Array.from(document.querySelectorAll('#cfgModal input,.modal input')).find(i=>i.type==='text'||!i.type); if(ni){ni.value=o.name;ni.dispatchEvent(new Event('input',{bubbles:true}));} }
-      ov.classList.remove('show');
-    };
-  });
-})();
-</script>
+</script></body></html>
 
 
-<script id="zalo-g-idtoken">
-(function(){
-  const CID = "1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp" + ".apps.googleusercontent.com";
-  function parseJwt(t){ try{ return JSON.parse(decodeURIComponent(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''))); }catch(e){ return null; } }
-  if(location.hash.includes('id_token=')){
-    const tok = new URLSearchParams(location.hash.slice(1)).get('id_token');
-    const u = tok ? parseJwt(tok) : null;
-    if(u && u.email){
-      localStorage.setItem('appchat_g_email', u.email);
-      localStorage.setItem('appchat_g_avatar', u.picture || '');
-      localStorage.setItem('appchat_user', u.name || u.email.split('@')[0]);
-      history.replaceState(null, '', location.pathname);
-    }
-  }
-  window.doGoogleLogin = function(){
-    var bl = document.getElementById('bootLoader'); if(bl) bl.remove();
-    var h1 = ["https", "://", "accounts", ".", "google", ".", "com"].join("");
-    var rUri = location.origin + location.pathname;
-    var nonce = Math.random().toString(36).slice(2);
-    location.href = h1 + "/o/oauth2/v2/auth?client_id=" + CID + "&redirect_uri=" + encodeURIComponent(rUri) + "&response_type=id_token&scope=" + encodeURIComponent("openid email profile") + "&nonce=" + nonce + "&prompt=select_account";
-  };
-  setInterval(function(){
-    var g = document.getElementById('loginGate');
-    var bl = document.getElementById('bootLoader');
-    if(g && g.classList.contains('show') && bl) bl.remove();
-  }, 200);
-})();
-</script>
-<script id="zalo-clean-gear">
-setInterval(function(){
-  var zm = document.getElementById('zaloMenu'); if(zm) zm.remove();
-  document.querySelectorAll('header button, header span, header div, .hdr button, .hdr span, #hdr button, #hdr span').forEach(function(e){
-    if(e.children.length === 0 && e.textContent.trim() === '⚙'){
-      var box = e.closest('button') || e;
-      box.style.setProperty('display', 'none', 'important');
-    }
-  });
-}, 300);
-</script>
-
-<style id="zalo-clean-bar-css">
-button[onclick*="toggleEmj"], .emj-btn { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 4px !important; }
-#emjPop, #emjPanel, .emj-pop, .emj-panel { background: #ffffff !important; color: #111827 !important; border: 1px solid #cbd5e1 !important; box-shadow: 0 8px 24px rgba(0,0,0,.15) !important; z-index: 99995 !important; }
-</style>
-<script id="zalo-clean-bar-js">
-window.addEventListener('DOMContentLoaded', function(){
-  // Icon anh net manh den trang
-  const bwSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
-  document.querySelectorAll('button, label, span').forEach(e=>{
-    if(e.children.length===0 && /🖼|📷/.test(e.textContent)){ e.innerHTML = bwSvg; e.style.cssText='display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;'; if(e.parentElement){e.parentElement.style.display='flex';e.parentElement.style.alignItems='center';e.parentElement.style.justifyContent='center';e.parentElement.style.padding='0';} }
-  });
-
-  // Dong bo ten Gmail vao o input goc va tu dong kich hoat ket noi WebSocket goc
-  const gName = localStorage.getItem('appchat_user');
-  if(gName){
-    const nameInp = Array.from(document.querySelectorAll('#cfgModal input, .modal input, [id*="cfg"] input')).find(i=>i.type==='text'||!i.type);
-    const saveBtn = Array.from(document.querySelectorAll('button')).find(b=>/Lưu & Vào|Guardar y Entrar/i.test(b.textContent));
-    if(nameInp && !nameInp.value.trim()){ nameInp.value = gName; nameInp.dispatchEvent(new Event('input',{bubbles:true})); }
-    if(saveBtn) setTimeout(()=>saveBtn.click(), 300);
-  }
-
-  // Bat phim Enter gui tin nhan
-  const msgInp = Array.from(document.querySelectorAll('input, textarea')).find(i=>!i.closest('#cfgModal,.modal,#zpOv,#keyPop') && (i.type==='text'||!i.type||i.tagName==='TEXTAREA'));
-  if(msgInp){
-    msgInp.addEventListener('keydown', function(ev){
-      if(ev.key==='Enter' && !ev.shiftKey){
-        ev.preventDefault();
-        const sb = document.getElementById('btnSend');
-        if(sb) sb.click();
-      }
-    });
-  }
-});
-</script>
-<script id="zalo-force-send">
-(function(){
-  function ensureOrigConn(){
-    try {
-      if(typeof connectWS === 'function' && (!window.ws || ws.readyState !== 1)){
-        connectWS();
-      }
-    } catch(e){}
-  }
-  setInterval(ensureOrigConn, 2000);
-  window.addEventListener('DOMContentLoaded', function(){
-    const sb = document.getElementById('btnSend');
-    const mi = Array.from(document.querySelectorAll('input,textarea')).find(i=>!i.closest('#cfgModal,.modal,#zpOv,#keyPop') && (i.type==='text'||!i.type||i.tagName==='TEXTAREA'));
-    if(sb){
-      sb.style.pointerEvents = 'auto';
-      sb.addEventListener('click', function(){
-        ensureOrigConn();
-        if('sendMsg' && typeof window['sendMsg'] === 'function'){
-          try{ window['sendMsg'](); }catch(e){}
-        }
-      }, true);
-    }
-    if(mi){
-      mi.addEventListener('keydown', function(e){
-        if(e.key === 'Enter' && !e.shiftKey){
-          e.preventDefault();
-          if(sb) sb.click();
-        }
-      }, true);
-    }
-  });
-})();
-</script>
-<style id="zalo-emj-grid-css">
-#zaloEmjGrid{position:fixed;bottom:64px;right:16px;width:270px;background:#ffffff!important;border:1px solid #cbd5e1!important;border-radius:14px!important;box-shadow:0 10px 28px rgba(0,0,0,.18)!important;padding:10px;display:none;grid-template-columns:repeat(6,1fr);gap:6px;z-index:99999}
-#zaloEmjGrid.show{display:grid!important}
-.zeg-btn{font-size:22px;padding:6px 0;text-align:center;cursor:pointer;border-radius:8px;user-select:none;transition:background .12s}
-.zeg-btn:hover{background:#f1f5f9}
-</style>
-<script id="zalo-emj-grid-js">
-(function(){
-  const LIST=['😀','😂','🤣','😍','🥰','😘','😎','🤔','😭','😡','👍','👏','🙏','🔥','❤️','💯','🎉','🤝','💪','👀','😅','😉','😋','😜','🤫','😴','🤮','💀','👑','💎'];
-  window.addEventListener('DOMContentLoaded',function(){
-    // An hop thoai den rong cu neu co
-    document.querySelectorAll('div').forEach(d=>{ if(getComputedStyle(d).backgroundColor==='rgb(17, 24, 39)' && d.offsetHeight<40 && d.offsetWidth>150) d.style.display='none'; });
-    const g=document.createElement('div'); g.id='zaloEmjGrid';
-    g.innerHTML=LIST.map(e=>'<div class="zeg-btn">'+e+'</div>').join('');
-    document.body.appendChild(g);
-    g.addEventListener('click',function(ev){
-      const b=ev.target.closest('.zeg-btn'); if(!b) return;
-      const inp=Array.from(document.querySelectorAll('input,textarea')).find(i=>!i.closest('#cfgModal,.modal,#zpOv,#keyPop') && (i.type==='text'||!i.type||i.tagName==='TEXTAREA'));
-      if(inp){ inp.value+=b.textContent; inp.focus(); inp.dispatchEvent(new Event('input',{bubbles:true})); }
-    });
-    const emjBtn=document.querySelector('button[onclick*="toggleEmj"], .emj-btn') || Array.from(document.querySelectorAll('button,span,div')).find(e=>e.children.length===0 && e.textContent.trim()==='😊');
-    if(emjBtn){
-      emjBtn.onclick=function(ev){
-        ev.stopPropagation();
-        document.querySelectorAll('#emjPop,#emjPanel,.emj-pop,.emj-panel').forEach(x=>x.style.display='none');
-        g.classList.toggle('show');
-      };
-    }
-    document.addEventListener('click',ev=>{ if(!ev.target.closest('#zaloEmjGrid')) g.classList.remove('show'); });
-  });
-})();
-</script>
-</body></html>

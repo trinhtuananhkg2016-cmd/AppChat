@@ -1,4 +1,20 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>AppChat ARGMU</title><link rel="manifest" href="/static/manifest.json"><meta name="theme-color" content="#231c47"><style>
+<!DOCTYPE html><html lang="vi"><head>
+<script id="instant-dict-sync">
+(function(){
+  const DK='appchat_dict_v1', _of=window.fetch;
+  try{ const c=localStorage.getItem(DK); if(c) window.dict0AI=Object.assign(window.dict0AI||{},JSON.parse(c)); }catch(e){}
+  window.fetch=function(u,o){
+    const res=_of.apply(this,arguments);
+    if(typeof u==='string'&&u.includes('dict.json')){
+      res.clone().json().then(d=>{
+        window.dict0AI=Object.assign(window.dict0AI||{},d);
+        try{localStorage.setItem(DK,JSON.stringify(d));}catch(e){}
+      }).catch(()=>{});
+    }
+    return res;
+  };
+})();
+</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>AppChat ARGMU</title><link rel="manifest" href="/static/manifest.json"><meta name="theme-color" content="#231c47"><style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
 body{background:#0d0b1a;color:#f5f6fa;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header{background:linear-gradient(90deg,#1d163b,#2d225c);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #4c3f99;box-shadow:0 2px 10px rgba(0,0,0,.4)}
@@ -123,7 +139,7 @@ input[value="nc8qmax0"],input[value="appchat"],#cloudName,#uploadPreset,#cname,#
 #kpCancel{background:#e2e8f0;color:#334155}
 #kpOk{background:#0052cc;color:#fff}
 </style>
-<script src="https://jsdelivr.net" crossorigin="anonymous"></script>
+
 </head><body>
 <header><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div>
 <button class="btn-ic" onclick="openCfg()" title="Cài đặt">⚙️</button></header>
@@ -281,7 +297,7 @@ setInterval(function(){
         if(el.children.length === 0){
           const txt = el.textContent.trim();
           if(txt && !/[a-zA-Z0-9À-ỹ]/.test(txt) && reEmj.test(txt) && [...txt.replace(/\s/g,'')].length <= 4){
-            el.style.setProperty('font-size', '32px', 'important'); if(window.twemoji) twemoji.parse(el, {folder:'svg', ext:'.svg'}); el.querySelectorAll('img.emoji').forEach(im=>{im.style.width='34px';im.style.height='34px';im.style.margin='0 2px';});
+            el.style.setProperty('font-size', '32px', 'important'); el.style.setProperty('font-family','"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif','important');
             el.style.setProperty('line-height', '1.2', 'important');
             el.style.setProperty('display', 'block', 'important');
             el.style.setProperty('text-align', 'center', 'important');

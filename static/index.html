@@ -39,7 +39,29 @@ footer{background:#16122b;padding:8px 10px;display:flex;align-items:center;gap:8
 #emjBox span:hover{background:rgba(108,92,231,.35)}
 .rpl-bar{background:#1d163b;border-left:3px solid #00cec9;padding:6px 12px;font-size:12px;color:#dfe6e9;display:none;align-items:center;justify-content:space-between}.rpl-q{background:rgba(255,255,255,.06);border-left:2px solid #48dbfb;padding:3px 7px;border-radius:4px;font-size:11.5px;color:#b2bec3;margin-bottom:4px}.btn-rpl{background:none;border:none;color:#a29bfe;cursor:pointer;font-size:12px;margin-left:6px;opacity:.75}.adv-box{display:none;flex-direction:column;gap:8px}
 .flag-ic{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:5px}
-</style></head><body>
+</style><style id="zalo-white-theme">
+:root,body{background:#f4f5f7!important;color:#111827!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif!important}
+header,.hdr,#hdr,.top,#topBar,.inp-bar,.bar,footer,#inpBox{background:#fff!important;color:#111827!important;border-color:#e5e7eb!important;box-shadow:0 1px 2px rgba(0,0,0,.05)!important}
+#msgs,.msgs,.chat-body,main{background:#f4f5f7!important}
+.msg,.bubble{background:#fff!important;color:#111827!important;border:1px solid #e5e7eb!important}
+.msg.me,.bubble.me,.me .bubble,.mine{background:#e5efff!important;color:#111827!important;border-color:#c7dfff!important}
+.msg .sub,.trans,.orig{color:#4b5563!important;border-color:#d1d5db!important}
+input,select,textarea{background:#f9fafb!important;color:#111827!important;border:1px solid #d1d5db!important;border-radius:8px!important}
+#btnSend{background:#0068ff!important;color:#fff!important;border:none!important}
+input[value="nc8qmax0"],input[value="appchat"],#cloudName,#uploadPreset,#cname,#preset{display:none!important}
+#cfgModal,.modal,.cfg-box,[id*="cfg"],[class*="modal"]{background:rgba(0,0,0,.45)!important}
+#cfgModal>div,.modal-content,.cfg-card,.box{background:#fff!important;color:#111827!important;border:1px solid #e5e7eb!important;border-radius:14px!important}
+#cfgModal button[onclick*="save"],.btn-save{background:#0068ff!important;color:#fff!important;border:none!important;font-weight:600!important}
+.flag-pick{display:flex;gap:8px;margin:8px 0}
+.flag-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:1.5px solid #d1d5db;border-radius:10px;background:#f9fafb;color:#111827;font-weight:600;cursor:pointer}
+.flag-btn.active{border-color:#0068ff;background:#eff6ff;color:#0068ff}
+.flag-svg{width:22px;height:15px;border-radius:2px;box-shadow:0 0 1px rgba(0,0,0,.3)}
+#zaloMenu{position:fixed;top:54px;right:12px;width:230px;background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.15);z-index:99999;padding:6px 0;display:none}
+#zaloMenu.show{display:block}
+.zm-item{padding:10px 14px;font-size:14px;cursor:pointer;color:#111827}.zm-item:hover{background:#f3f4f6}
+.zm-sep{height:1px;background:#e5e7eb;margin:4px 0}.zm-danger{color:#dc2626!important}
+</style>
+</head><body>
 <header><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div>
 <button class="btn-ic" onclick="openCfg()" title="Cài đặt">⚙️</button></header>
 <div id="prog"></div><div id="chat"></div>
@@ -90,4 +112,45 @@ connectWS();
 })();
 </script>
 
+<script id="zalo-ui-script">
+(function(){
+  const SVG_VN='<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d"/><polygon points="15,4 16.76,9.41 22.46,9.41 17.85,12.76 19.61,18.18 15,14.83 10.39,18.18 12.15,12.76 7.54,9.41 13.24,9.41" fill="#ff0"/></svg>';
+  const SVG_AR='<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="6.67" y="0" fill="#74acdf"/><rect width="30" height="6.67" y="6.67" fill="#fff"/><rect width="30" height="6.67" y="13.33" fill="#74acdf"/><circle cx="15" cy="10" r="2.3" fill="#f6b40e"/></svg>';
+  const T={
+    vi:{cfg:"⚙ Cấu hình AppChat",name:"Tên hiển thị...",key:"Key Gemini cá nhân (tách IP riêng)...",save:"Lưu & Vào Phòng Chat",msg:"Nhập tin nhắn...",m1:"👤 Thông tin & Cấu hình",m2:"🌐 Đổi sang Español (AR)",m3:"🗄️ Xóa lịch sử (500 tin)",m4:"🚪 Đăng xuất / Đổi tên",ok:"Đã xóa lịch sử trên máy này!"},
+    es:{cfg:"⚙ Configuración de AppChat",name:"Tu nombre...",key:"Clave Gemini personal (IP propia)...",save:"Guardar y Entrar al Chat",msg:"Escribe un mensaje...",m1:"👤 Perfil y Configuración",m2:"🌐 Cambiar a Tiếng Việt (VN)",m3:"🗄️ Borrar historial (500 msgs)",m4:"🚪 Cerrar sesión / Cambiar nombre",ok:"¡Historial local borrado!"}
+  };
+  const getL=()=>((localStorage.getItem('appchat_lang')||localStorage.getItem('lang')||'vi').match(/ar|es/i)?'es':'vi');
+  window.applyAppLang=function(l){
+    localStorage.setItem('appchat_lang',l);const t=T[l];
+    const sel=document.querySelector('select');
+    if(sel){for(let o of sel.options){if((l=='es'&&/ar|es|argentina/i.test(o.value+o.text))||(l=='vi'&&/vi|vn|việt/i.test(o.value+o.text))){sel.value=o.value;break;}}sel.dispatchEvent(new Event('change',{bubbles:true}));}
+    document.querySelectorAll('h1,h2,h3,h4,div,span').forEach(e=>{if(!e.children.length){let s=e.textContent.trim();if(/Cấu hình AppChat|Configuración de AppChat/.test(s))e.textContent=t.cfg;if(s=='Gốc'||s=='Original')e.textContent=l=='es'?'Original':'Gốc';}});
+    document.querySelectorAll('input').forEach(i=>{let v=i.value.trim(),p=(i.placeholder||'').toLowerCase(),id=(i.id||'').toLowerCase();if(v=='nc8qmax0'||v=='appchat'){i.style.display='none';return;}if(/key|gemini|clave/.test(p+id))i.placeholder=t.key;else if(/msg|inp|txt/.test(id))i.placeholder=t.msg;else if(/tên|nombre|name|user/.test(p+id))i.placeholder=t.name;});
+    document.querySelectorAll('button').forEach(b=>{if(/Lưu & Vào|Guardar y Entrar/.test(b.textContent))b.textContent=t.save;});
+    document.querySelectorAll('.flag-btn').forEach(b=>b.classList.toggle('active',b.dataset.l==l));
+    let m=document.getElementById('zaloMenu');
+    if(m){m.innerHTML=`<div class="zm-item" id="zm1">${t.m1}</div><div class="zm-item" id="zm2">${t.m2}</div><div class="zm-item" id="zm3">${t.m3}</div><div class="zm-sep"></div><div class="zm-item zm-danger" id="zm4">${t.m4}</div>`;
+      document.getElementById('zm1').onclick=()=>{m.classList.remove('show');let md=document.querySelector('#cfgModal,.modal,[id*="cfg"]');if(md)md.style.display='flex';};
+      document.getElementById('zm2').onclick=()=>{m.classList.remove('show');window.applyAppLang(l=='vi'?'es':'vi');};
+      document.getElementById('zm3').onclick=()=>{m.classList.remove('show');localStorage.removeItem('appchat_hist_500');alert(t.ok);location.reload();};
+      document.getElementById('zm4').onclick=()=>{m.classList.remove('show');localStorage.removeItem('appchat_user');localStorage.removeItem('username');location.reload();};
+    }
+  };
+  window.addEventListener('DOMContentLoaded',()=>{
+    const sel=document.querySelector('select');
+    if(sel&&!document.getElementById('flagPickBox')){
+      sel.style.display='none';
+      const box=document.createElement('div');box.id='flagPickBox';box.className='flag-pick';
+      box.innerHTML=`<div class="flag-btn" data-l="vi">${SVG_VN}<span>Tiếng Việt</span></div><div class="flag-btn" data-l="es">${SVG_AR}<span>Español (AR)</span></div>`;
+      sel.parentNode.insertBefore(box,sel);
+      box.querySelectorAll('.flag-btn').forEach(b=>b.onclick=()=>window.applyAppLang(b.dataset.l));
+    }
+    let m=document.createElement('div');m.id='zaloMenu';document.body.appendChild(m);
+    window.applyAppLang(getL());
+    document.querySelectorAll('button,span,div').forEach(e=>{if(!e.children.length&&e.textContent.trim()=='⚙'){e.style.cursor='pointer';e.addEventListener('click',ev=>{ev.stopPropagation();m.classList.toggle('show');},true);}});
+    document.addEventListener('click',()=>m.classList.remove('show'));
+  });
+})();
+</script>
 </body></html>

@@ -421,7 +421,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(stEl && /Trực tuyến|En línea/i.test(stEl.textContent)){
       const m = stEl.textContent.match(/\d+/);
       const cnt = m ? m[0] : '1';
-      stEl.textContent = es ? `● En línea • ${cnt} personas` : `● Trực tuyến • ${cnt} người`;
+      stEl.textContent = es ? `En línea • ${cnt} personas` : `Trực tuyến • ${cnt} người`;
     }
     const mt = document.getElementById('memTitle');
     if(mt){ const m = mt.textContent.match(/\d+/); if(m) mt.textContent = es ? `Lista de miembros (${m[0]})` : `Danh sách thành viên (${m[0]})`; }

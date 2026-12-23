@@ -66,7 +66,9 @@ def save_hist():
 def get_member_list():
     on_u = {v.get("uid") for v in CLIENTS.values() if v.get("uid")}
     arr = []
+    seen_on = set()
     for k, v in MEMBERS.items():
+        seen_on.add(k)
         arr.append({
             "uid": k,
             "name": v.get("name") or "Thành viên",
@@ -75,6 +77,10 @@ def get_member_list():
             "online": k in on_u,
             "last_seen": v.get("last_seen", 0)
         })
+    for info in CLIENTS.values():
+        uid_c = info.get("uid")
+        if uid_c and uid_c not in seen_on:
+            arr.append({"uid": uid_c, "name": info.get("name") or uid_c, "avatar": "", "char": "", "online": True, "last_seen": int(time.time())})
     arr.sort(key=lambda x: (0 if x["online"] else 1, -x["last_seen"], x["name"].lower()))
     return arr
 
@@ -128,6 +134,10 @@ async def ws_chat(ws: WebSocket):
             if d.get("sys") == "hello":
                 u = (d.get("email") or d.get("name") or "").strip().lower()
                 if u:
+                    nm_low = (d.get("name") or "").strip().lower()
+                    for k_old in list(MEMBERS.keys()):
+                        if k_old != u and "@" not in k_old and (MEMBERS[k_old].get("name") or "").strip().lower() == nm_low:
+                            MEMBERS.pop(k_old, None)
                     CLIENTS[ws] = {"uid": u, "name": d.get("name") or ""}
                     o = MEMBERS.get(u, {})
                     nr = {
@@ -138,8 +148,10 @@ async def ws_chat(ws: WebSocket):
                         "last_seen": int(time.time())
                     }
                     chg = (u not in MEMBERS or any(o.get(k) != nr[k] for k in ("name", "avatar", "char")))
-                    MEMBERS[u] = nr
-                    save_members(push_git=chg)
+                    is_bot = ("robottest" in u or "robottest" in nr["name"].lower())
+                    if not is_bot:
+                        MEMBERS[u] = nr
+                    if not is_bot: save_members(push_git=chg)
                     await broadcast_online()
                 continue
             d["ts"] = int(time.time())

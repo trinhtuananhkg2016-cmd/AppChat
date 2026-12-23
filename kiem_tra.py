@@ -163,6 +163,11 @@ except Exception as _re_err:
 if "http://w3.org" not in html_src:
     loi.append("[TRAI NGHIEM 1 - AVATAR] Anh dai dien mac dinh SVG thieu namespace chuan!")
 
+
+# 9. Kiem tra kha nang bam nut & lop phu che khuat
+if 'id="topAvBtn"' not in html_src or "toggleAvDrop" not in html_src or "z-index:50" not in html_src:
+    loi.append("[TRAI NGHIEM 9 - BAM NUT] Nut Avatar #topAvBtn thieu su kien bam hoac bi lop khac de!")
+
 now_s = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 log_p = os.path.join(base, "LICH_SU_LAM_VIEC.txt")
 if loi:

@@ -8,7 +8,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 HIST_FILE, MEM_FILE, CFG_FILE = "chat_history.json", "members.json", "admin_cfg.json"
 HISTORY = json.load(open(HIST_FILE, encoding="utf-8")) if os.path.exists(HIST_FILE) else []
 MEMBERS = json.load(open(MEM_FILE, encoding="utf-8")) if os.path.exists(MEM_FILE) else {}
-ADMIN_CFG = json.load(open(CFG_FILE, encoding="utf-8")) if os.path.exists(CFG_FILE) else {"key_url": "https://google.com"}
+ADMIN_CFG = json.load(open(CFG_FILE, encoding="utf-8")) if os.path.exists(CFG_FILE) else {"key_url": "https://https://google.com"}
 CLIENTS = {}
 _LOCK = threading.Lock()
 
@@ -17,7 +17,7 @@ def _sync_gh():
     if not tok:
         return
     repo = os.environ.get("GITHUB_REPO", "trinhtuananhkg2016-cmd/AppChat").strip()
-    url = f"https://github.com{repo}/contents/{MEM_FILE}"
+    url = f"https://https://github.com{repo}/contents/{MEM_FILE}"
     hdr = {"Authorization": f"Bearer {tok}", "User-Agent": "AppChat"}
     with _LOCK:
         try:

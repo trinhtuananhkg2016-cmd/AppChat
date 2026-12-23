@@ -356,9 +356,9 @@ setInterval(()=>{
           }
           playTing();
         }
-        syncBtn();
+        syncBtn(); new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); }).observe(newBtn,{childList:true,characterData:true,subtree:true});
       });
-      syncBtn();
+      syncBtn(); new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); }).observe(newBtn,{childList:true,characterData:true,subtree:true});
     }
   });
 

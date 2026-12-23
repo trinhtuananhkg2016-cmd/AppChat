@@ -140,6 +140,15 @@ input[value="nc8qmax0"],input[value="appchat"],#cloudName,#uploadPreset,#cname,#
 #kpOk{background:#0052cc;color:#fff}
 </style>
 
+<style id="zalo-boot-loader-css">
+#bootLoader{position:fixed;inset:0;background:#f4f5f7;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .25s ease}
+#bootLoader.hide{opacity:0;pointer-events:none}
+.bl-logo{width:68px;height:68px;border-radius:18px;background:linear-gradient(135deg,#0068ff,#00a884);color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 25px rgba(0,104,255,.25);margin-bottom:18px}
+.bl-spin{width:32px;height:32px;border:3.5px solid #dbeafe;border-top-color:#0068ff;border-radius:50%;animation:blrot .8s linear infinite;margin-bottom:12px}
+.bl-txt{font-size:15px;font-weight:700;color:#0f172a}
+.bl-sub{font-size:12.5px;color:#64748b;margin-top:4px;text-align:center;max-width:260px}
+@keyframes blrot{to{transform:rotate(360deg)}}
+</style>
 </head><body>
 <header><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div>
 <button class="btn-ic" onclick="openCfg()" title="Cài đặt">⚙️</button></header>
@@ -323,5 +332,18 @@ setInterval(function(){
     }
   });
 }, 400);
+</script>
+<script id="zalo-boot-loader-js">
+(function(){
+  const es=(localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i);
+  const d=document.createElement('div'); d.id='bootLoader';
+  d.innerHTML='<div class="bl-logo">AC</div><div class="bl-spin"></div><div class="bl-txt">'+(es?'Cargando AppChat...':'Đang tải AppChat...')+'</div><div class="bl-sub" id="blSub">'+(es?'Conectando con el servidor...':'Đang kết nối máy chủ...')+'</div>';
+  document.body.appendChild(d);
+  setTimeout(()=>{ const sub=document.getElementById('blSub'); if(sub && !d.classList.contains('hide')) sub.textContent=es?'El servidor está despertando (15-30s)...':'Máy chủ đang khởi động, vui lòng đợi 15-30s...'; }, 3500);
+  const iv=setInterval(()=>{
+    const ok=Array.from(document.querySelectorAll('header div,header span,.hdr div,.hdr span,#hdr div,#hdr span')).some(e=>!e.children.length && /Trực tuyến|En línea/i.test(e.textContent));
+    if(ok){ d.classList.add('hide'); clearInterval(iv); setTimeout(()=>d.remove(),300); }
+  }, 200);
+})();
 </script>
 </body></html>

@@ -159,6 +159,10 @@ try:
 except Exception as _re_err:
     loi.append(f"[TRAI NGHIEM 8 - RENDER] Khong ket noi duoc may chu that: {_re_err}")
 
+
+if "http://w3.org" not in html_src:
+    loi.append("[TRAI NGHIEM 1 - AVATAR] Anh dai dien mac dinh SVG thieu namespace chuan!")
+
 now_s = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 log_p = os.path.join(base, "LICH_SU_LAM_VIEC.txt")
 if loi:

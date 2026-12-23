@@ -1,1 +1,17 @@
-{"name":"AppChat ARGMU","short_name":"AppChat","start_url":"/","display":"standalone","background_color":"#0b141a","theme_color":"#00a884","icons":[{"src":"https://flaticon.com","sizes":"512x512","type":"image/png"}]}
+{
+  "id": "/",
+  "name": "AppChat ARGMU",
+  "short_name": "AppChat",
+  "description": "Phong chat dich tu dong 0-AI VN - AR cho game thu ARGMU",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111b21",
+  "theme_color": "#00a884",
+  "icons": [
+    { "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

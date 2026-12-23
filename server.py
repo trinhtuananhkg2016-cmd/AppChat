@@ -49,3 +49,18 @@ async def ws_chat(ws: WebSocket):
     except WebSocketDisconnect:
         if ws in CLIENTS: CLIENTS.remove(ws)
         await broadcast_online()
+CFG_FILE = "admin_cfg.json"
+ADMIN_CFG = json.load(open(CFG_FILE, encoding="utf-8")) if os.path.exists(CFG_FILE) else {"key_url": "https://google.com"}
+
+@app.get("/api/cfg")
+async def get_cfg(): return ADMIN_CFG
+
+@app.post("/api/cfg")
+async def set_cfg(data: dict):
+    if data.get("email", "").lower() != "trinhtuananhkg2016@gmail.com":
+        return {"ok": False}
+    if data.get("key_url"):
+        ADMIN_CFG["key_url"] = data["key_url"].strip()
+        try: json.dump(ADMIN_CFG, open(CFG_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+        except Exception: pass
+    return {"ok": True, "cfg": ADMIN_CFG}

@@ -346,39 +346,7 @@ window.addEventListener('DOMContentLoaded', function(){
   }, 1500);
 });
 </script>
-<script id="zalo-google-auth-v2">
-(function(){
-  const CID="1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp"+".apps.googleusercontent.com";
-  function parseJwt(t){ try{ return JSON.parse(decodeURIComponent(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''))); }catch(e){ return null; } }
-  function mountG(){
-    const box = document.querySelector('#cfgModal > div, .modal-content, .cfg-card, .box');
-    if(!box || document.getElementById('gSignWrap')) return;
-    const h = box.querySelector('h1,h2,h3');
-    const w = document.createElement('div');
-    w.id = 'gSignWrap';
-    w.style.cssText = 'margin:10px 0;display:flex;flex-direction:column;align-items:center;gap:6px;';
-    w.innerHTML = '<div id="gBtnReal"></div><div id="gUserBadge" style="font-size:12.5px;color:#15803d;font-weight:600"></div>';
-    if(h && h.nextSibling) box.insertBefore(w, h.nextSibling); else box.prepend(w);
-    const tryRender = setInterval(()=>{
-      if(window.google && google.accounts && google.accounts.id){
-        clearInterval(tryRender);
-        google.accounts.id.initialize({
-          client_id: CID,
-          callback: (res)=>{
-            const u = parseJwt(res.credential); if(!u) return;
-            localStorage.setItem('appchat_g_avatar', u.picture||'');
-            const inp = box.querySelector('input[type="text"], input:not([type])');
-            if(inp){ inp.value = u.name; inp.dispatchEvent(new Event('input',{bubbles:true})); }
-            document.getElementById('gUserBadge').textContent = '✅ ' + u.name;
-          }
-        });
-        google.accounts.id.renderButton(document.getElementById('gBtnReal'), {theme:'outline', size:'large', width:280, text:'signin_with'});
-      }
-    }, 300);
-  }
-  setInterval(mountG, 400);
-})();
-</script>
+
 <script id="zalo-boot-loader-js">
 (function(){
   const es=(localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i);
@@ -415,23 +383,69 @@ window.addEventListener('DOMContentLoaded', function(){
   }, 250);
 })();
 </script>
-<script id="zalo-admin-link">
-window.getKeyUrl = function(){ return localStorage.getItem('appchat_admin_key_url') || 'https://google.com'; };
-setInterval(function(){
-  var m = document.getElementById('zaloMenu');
-  if(m && !document.getElementById('zmAdmin')){
-    var d = document.createElement('div');
-    d.id = 'zmAdmin'; d.className = 'zm-item';
-    d.textContent = '🛡️ Admin: Sửa Link lấy Key';
-    d.onclick = function(){
-      m.classList.remove('show');
-      var pw = prompt('Nhập mật khẩu Admin (mặc định: 1234):','');
-      if(pw !== (localStorage.getItem('appchat_admin_pw')||'1234')) return alert('❌ Sai mật khẩu Admin!');
-      var nu = prompt('Dán đường link lấy Key mới vào đây:', window.getKeyUrl());
-      if(nu && nu.trim()){ localStorage.setItem('appchat_admin_key_url', nu.trim()); alert('✅ Đã cập nhật Link lấy Key mới!'); }
-    };
-    m.insertBefore(d, m.querySelector('.zm-sep'));
+
+<script id="zalo-gmail-silent-admin">
+(function(){
+  const CID = "1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp" + ".apps.googleusercontent.com";
+  const ADMIN_MAIL = "trinhtuananhkg2016@gmail.com";
+  window._srvKeyUrl = "https://google.com";
+  fetch('/api/cfg').then(r=>r.json()).then(d=>{ if(d && d.key_url) window._srvKeyUrl = d.key_url; }).catch(()=>{});
+  window.getKeyUrl = function(){ return window._srvKeyUrl; };
+
+  function parseJwt(t){ try{ return JSON.parse(decodeURIComponent(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''))); }catch(e){ return null; } }
+  function isAdmin(){ return (localStorage.getItem('appchat_g_email')||'').toLowerCase() === ADMIN_MAIL; }
+
+  function mountG(){
+    const box = document.querySelector('#cfgModal > div, .modal-content, .cfg-card, .box');
+    if(!box || document.getElementById('gSignWrap')) return;
+    const h = box.querySelector('h1,h2,h3');
+    const w = document.createElement('div');
+    w.id = 'gSignWrap';
+    w.style.cssText = 'margin:10px 0 6px;display:flex;flex-direction:column;align-items:center;gap:6px;';
+    const em = localStorage.getItem('appchat_g_email') || '';
+    w.innerHTML = '<div id="gBtnReal"></div><div id="gUserBadge" style="font-size:12.5px;color:#15803d;font-weight:600">'+(em ? '✅ '+em : '')+'</div>';
+    if(h && h.nextSibling) box.insertBefore(w, h.nextSibling); else box.prepend(w);
+    const tryRender = setInterval(()=>{
+      if(window.google && google.accounts && google.accounts.id){
+        clearInterval(tryRender);
+        google.accounts.id.initialize({
+          client_id: CID,
+          callback: (res)=>{
+            const u = parseJwt(res.credential); if(!u) return;
+            localStorage.setItem('appchat_g_email', u.email||'');
+            localStorage.setItem('appchat_g_avatar', u.picture||'');
+            const inp = box.querySelector('input[type="text"], input:not([type])');
+            if(inp){ inp.value = u.name; inp.dispatchEvent(new Event('input',{bubbles:true})); }
+            document.getElementById('gUserBadge').textContent = '✅ ' + u.email;
+          }
+        });
+        google.accounts.id.renderButton(document.getElementById('gBtnReal'), {theme:'outline', size:'large', width:280, text:'signin_with'});
+      }
+    }, 300);
   }
-}, 500);
+
+  setInterval(()=>{
+    mountG();
+    const m = document.getElementById('zaloMenu');
+    if(!m) return;
+    let admBtn = document.getElementById('zmAdmin');
+    if(isAdmin()){
+      if(!admBtn){
+        admBtn = document.createElement('div');
+        admBtn.id = 'zmAdmin'; admBtn.className = 'zm-item';
+        admBtn.textContent = '🔗 Sửa Link lấy Key';
+        admBtn.onclick = ()=>{
+          m.classList.remove('show');
+          const nu = prompt('Dán đường link lấy Key mới (áp dụng cho toàn bộ người dùng):', window.getKeyUrl());
+          if(nu && nu.trim()){
+            fetch('/api/cfg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:ADMIN_MAIL,key_url:nu.trim()})})
+            .then(r=>r.json()).then(d=>{ if(d.ok){ window._srvKeyUrl = d.cfg.key_url; alert('✅ Đã cập nhật Link lấy Key cho toàn phòng chat!'); } });
+          }
+        };
+        m.insertBefore(admBtn, m.querySelector('.zm-sep'));
+      }
+    } else if(admBtn){ admBtn.remove(); }
+  }, 400);
+})();
 </script>
 </body></html>

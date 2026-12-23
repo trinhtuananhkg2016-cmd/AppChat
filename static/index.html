@@ -29,12 +29,21 @@ footer{background:#16122b;padding:8px 10px;display:flex;align-items:center;gap:8
 .mbadge{position:absolute;top:8px;left:8px;background:rgba(13,11,26,.72);backdrop-filter:blur(4px);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.15);pointer-events:none}
 .mtime-row{display:flex;justify-content:flex-end;margin-top:4px}
 .mtime-pill{background:rgba(255,255,255,.12);color:#d2dae2;font-size:10.5px;padding:2px 8px;border-radius:10px}
+.inp-wrap{flex:1;position:relative;display:flex;align-items:center;background:#231c47;border:1px solid #4c3f99;border-radius:14px;padding-right:6px}
+.inp-wrap:focus-within{border-color:#48dbfb}
+.inp-wrap #inp{border:none!important;background:transparent!important;width:100%;padding-right:6px}
+.btn-emj{background:none;border:none;font-size:19px;cursor:pointer;padding:4px 6px;opacity:.85;transition:transform .15s}
+.btn-emj:hover{opacity:1;transform:scale(1.12)}
+#emjBox{position:fixed;bottom:62px;right:14px;width:270px;background:#1d163b;border:1px solid #6c5ce7;border-radius:14px;padding:10px;display:none;grid-template-columns:repeat(6,1fr);gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.65);z-index:90}
+#emjBox span{font-size:22px;text-align:center;cursor:pointer;padding:4px;border-radius:8px;user-select:none}
+#emjBox span:hover{background:rgba(108,92,231,.35)}
 </style></head><body>
 <header><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div>
 <button class="btn-ic" onclick="openCfg()" title="Cài đặt">⚙️</button></header>
 <div id="prog"></div><div id="chat"></div>
+<div id="emjBox"></div>
 <footer><input type="file" id="fup" accept="image/*,video/*" hidden onchange="upMedia(this)"><button class="btn-ic" onclick="document.getElementById('fup').click()" title="Gửi Ảnh HD / Video">🖼️</button>
-<input id="inp" placeholder="Nhập tin nhắn VN hoặc AR..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="send" onclick="sendMsg()">➤</button></footer>
+<div class="inp-wrap"><input id="inp" placeholder="Nhập tin nhắn VN hoặc AR..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn-emj" type="button" onclick="toggleEmj()" title="Emoji">😊</button></div><button class="send" onclick="sendMsg()">➤</button></footer>
 <div id="modal"><div class="box"><h3>⚙️ Cấu hình AppChat</h3>
 <input id="cfgName" placeholder="Tên nhân vật (IGN)...">
 <select id="cfgLang"><option value="vi">🇻🇳 Việt Nam (Nhận tiếng Việt)</option><option value="es">🇦🇷 Argentina (Recibir Español)</option></select>
@@ -54,5 +63,6 @@ function renderMsg(m){let me=m.name===cfg.name,d=document.createElement('div');d
 async function sendMsg(){let t=inp.value.trim();if(!t||!ws||ws.readyState!==1)return;inp.value='';let res=await translateMsg(t,cfg.lang||'vi');ws.send(JSON.stringify({name:cfg.name||'Guest',lang:cfg.lang||'vi',orig:t,tr:res.tr,mode:res.mode}));}
 function upMedia(el){let f=el.files[0];if(!f)return;if(!cfg.cloud||!cfg.preset){alert('Vao Cai dat nhap Cloudinary Cloud Name & Preset truoc!');openCfg();el.value='';return;}let fd=new FormData();fd.append('file',f);fd.append('upload_preset',cfg.preset);let xhr=new XMLHttpRequest();xhr.open('POST','https://api.'+'cloudinary.com'+'/v1_1/'+encodeURIComponent(cfg.cloud)+'/auto/upload');xhr.upload.onprogress=e=>{if(e.lengthComputable)prog.style.width=Math.round(e.loaded*100/e.total)+'%';};xhr.onload=()=>{prog.style.width='0%';if(xhr.status===200){let j=JSON.parse(xhr.responseText);ws.send(JSON.stringify({name:cfg.name||'Guest',lang:cfg.lang||'vi',orig:f.type.startsWith('video')?'🎬 Video':'📷 Ảnh HD',tr:'',mode:'HD',media:j.secure_url,mtype:f.type.startsWith('video')?'video':'image'}));}else alert('Loi upload Cloudinary!');};xhr.send(fd);el.value='';}
 function connectWS(){let proto=location.protocol==='https:'?'wss://':'ws://';ws=new WebSocket(proto+location.host+'/ws');ws.onopen=()=>{st.textContent='Trực tuyến • Phòng Liên Minh';};ws.onmessage=e=>renderMsg(JSON.parse(e.data));ws.onclose=()=>{st.textContent='Mất kết nối, đang thử lại...';setTimeout(connectWS,2000);};}
+const EMJS=['😂','🤣','😭','😍','🥰','😎','😤','😡','😱','🤔','😴','💀','👍','👎','❤️','🔥','🎉','🙏','🤝','💪','⚔️','🛡️','💎','👑','🐉','🍀','🍻','✅','❌','⚡'];EMJS.forEach(e=>{let s=document.createElement('span');s.textContent=e;s.onclick=()=>{inp.value+=e;inp.focus();};emjBox.appendChild(s);});function toggleEmj(){emjBox.style.display=emjBox.style.display==='grid'?'none':'grid';}document.addEventListener('click',e=>{if(!e.target.closest('#emjBox')&&!e.target.closest('.btn-emj'))emjBox.style.display='none';});
 connectWS();
 </script></body></html>

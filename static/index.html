@@ -149,6 +149,24 @@ input[value="nc8qmax0"],input[value="appchat"],#cloudName,#uploadPreset,#cname,#
 .bl-sub{font-size:12.5px;color:#64748b;margin-top:4px;text-align:center;max-width:260px}
 @keyframes blrot{to{transform:rotate(360deg)}}
 </style>
+<style id="zalo-av-profile-css">
+#topAvBtn{width:38px;height:38px;border-radius:50%;border:2px solid #0068ff;object-fit:cover;cursor:pointer;margin-right:8px;background:#e2e8f0;flex-shrink:0}
+#avDrop{position:fixed;top:54px;left:12px;width:230px;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);border:1px solid #e5e7eb;z-index:99999;display:none;overflow:hidden}
+#avDrop.show{display:block}
+.avd-name{padding:13px 16px;font-size:16px;font-weight:800;color:#0f172a;border-bottom:1px solid #f1f5f9}
+.avd-item{padding:11px 16px;font-size:14px;cursor:pointer;color:#1e293b;display:flex;align-items:center;justify-content:space-between}
+.avd-item:hover{background:#f8fafc}
+.avd-out{border-top:1px solid #f1f5f9;color:#dc2626;font-weight:600}
+.zp-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100001;display:none;align-items:center;justify-content:center;padding:14px}
+.zp-ov.show{display:flex}
+.zp-box{background:#fff;color:#0f172a;width:100%;max-width:380px;border-radius:16px;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto}
+.zp-hd{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;color:#0052cc;margin-bottom:12px}
+.zp-avw{display:flex;flex-direction:column;align-items:center;margin-bottom:12px}
+.zp-avw img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #0068ff;margin-bottom:6px}
+.zp-lbl{font-size:12px;font-weight:700;color:#475569;margin:8px 0 3px;display:block}
+.zp-inp{width:100%;box-sizing:border-box;padding:9px 11px;border:1.5px solid #cbd5e1!important;border-radius:9px!important;background:#f8fafc!important;color:#0f172a!important;font-size:14px}
+.zp-save{width:100%;margin-top:14px;padding:11px;background:#0068ff;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
+</style>
 </head><body>
 <header><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div>
 <button class="btn-ic" onclick="openCfg()" title="Cài đặt">⚙️</button></header>
@@ -491,6 +509,82 @@ window.addEventListener('DOMContentLoaded', function(){
     },300);
     // Khi bam Dang xuat thi xoa ca email de quay ve cong dang nhap
     document.addEventListener('click',e=>{ if(e.target && e.target.id==='zm4'){ localStorage.removeItem('appchat_g_email'); localStorage.removeItem('appchat_g_avatar'); } },true);
+  });
+})();
+</script>
+<script id="zalo-av-profile-js">
+(function(){
+  const ADMIN_M="trinhtuananhkg2016@gmail.com";
+  const getP=()=>{ try{return JSON.parse(localStorage.getItem('appchat_profile')||'{}');}catch(e){return {};} };
+  const setP=o=>localStorage.setItem('appchat_profile',JSON.stringify(o));
+  const es=()=>(localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i);
+
+  window.addEventListener('DOMContentLoaded',()=>{
+    const hdr=document.querySelector('header,.hdr,#hdr,.top,#topBar');
+    if(hdr && !document.getElementById('topAvBtn')){
+      const img=document.createElement('img'); img.id='topAvBtn';
+      img.src=getP().av||localStorage.getItem('appchat_g_avatar')||'data:image/svg+xml,<svg xmlns="http://w3.org" viewBox="0 0 40 40"><rect width="40" height="40" fill="%230068ff"/><text x="50%" y="55%" font-size="18" fill="white" text-anchor="middle" font-family="sans-serif" font-weight="bold">AC</text></svg>';
+      hdr.insertBefore(img, hdr.firstChild);
+      const drop=document.createElement('div'); drop.id='avDrop'; document.body.appendChild(drop);
+      img.onclick=ev=>{
+        ev.stopPropagation();
+        const pr=getP(), nm=pr.name||localStorage.getItem('appchat_user')||'Thành viên';
+        const isAdm=(localStorage.getItem('appchat_g_email')||'').toLowerCase()===ADMIN_M;
+        drop.innerHTML=`<div class="avd-name">${nm}</div>
+          <div class="avd-item" id="avGoProf">${es()?'Tu perfil':'Hồ sơ của bạn'}</div>
+          <div class="avd-item" id="avGoSet">${es()?'Configuración':'Cài đặt'}</div>
+          ${isAdm?'<div class="avd-item" id="avGoAdm">🔗 Sửa Link lấy Key</div>':''}
+          <div class="avd-item avd-out" id="avGoOut">${es()?'Cerrar sesión':'Đăng xuất'}</div>`;
+        drop.classList.toggle('show');
+        document.getElementById('avGoProf').onclick=()=>{drop.classList.remove('show');openProf();};
+        document.getElementById('avGoSet').onclick=()=>{drop.classList.remove('show');const md=document.querySelector('#cfgModal,.modal,[id*="cfg"]');if(md)md.style.setProperty('display','flex','important');};
+        if(isAdm) document.getElementById('avGoAdm').onclick=()=>{drop.classList.remove('show');const nu=prompt('Link lấy Key mới:',window.getKeyUrl());if(nu&&nu.trim())fetch('/api/cfg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:ADMIN_M,key_url:nu.trim()})}).then(r=>r.json()).then(d=>{if(d.ok){window._srvKeyUrl=d.cfg.key_url;alert('✅ Đã lưu!');}});};
+        document.getElementById('avGoOut').onclick=()=>{if(window.google&&google.accounts)try{google.accounts.id.disableAutoSelect();}catch(e){}['appchat_g_email','appchat_g_avatar','appchat_user','username'].forEach(k=>localStorage.removeItem(k));location.reload();};
+      };
+      document.addEventListener('click',()=>drop.classList.remove('show'));
+    }
+    const ov=document.createElement('div'); ov.id='zpOv'; ov.className='zp-ov';
+    ov.innerHTML=`<div class="zp-box"><div class="zp-hd"><span id="zpT"></span><span id="zpX" style="cursor:pointer;font-size:20px">✕</span></div>
+      <div class="zp-avw"><img id="zpImg"><label style="cursor:pointer;color:#0068ff;font-size:13px;font-weight:700">📷 <span id="zpChg"></span><input type="file" id="zpFile" accept="image/*" style="display:none"></label></div>
+      <label class="zp-lbl" id="lNm"></label><input class="zp-inp" id="pNm">
+      <label class="zp-lbl" id="lDob"></label><input class="zp-inp" id="pDob" type="date">
+      <label class="zp-lbl" id="lGen"></label><select class="zp-inp" id="pGen"><option value="Nam">Nam / Hombre</option><option value="Nữ">Nữ / Mujer</option><option value="Khác">Bí mật / Otro</option></select>
+      <label class="zp-lbl" id="lChar"></label><input class="zp-inp" id="pChar" placeholder="VD: DK - TuanAnh">
+      <label class="zp-lbl" id="lBio"></label><input class="zp-inp" id="pBio" maxlength="80">
+      <button class="zp-save" id="zpSave"></button></div>`;
+    document.body.appendChild(ov);
+    document.getElementById('zpX').onclick=()=>ov.classList.remove('show');
+    document.getElementById('zpFile').onchange=async function(){
+      const f=this.files[0]; if(!f) return;
+      document.getElementById('zpChg').textContent='Đang tải ảnh...';
+      const fd=new FormData(); fd.append('file',f); fd.append('upload_preset','appchat');
+      const r=await fetch('https://cloudinary.com',{method:'POST',body:fd}).then(x=>x.json());
+      if(r.secure_url){ document.getElementById('zpImg').src=r.secure_url; document.getElementById('zpChg').textContent='✅ Đã tải lên!'; }
+    };
+    window.openProf=function(){
+      const pr=getP(), s=es();
+      document.getElementById('zpT').textContent=s?'Tu perfil':'Hồ sơ của bạn';
+      document.getElementById('zpChg').textContent=s?'Cambiar avatar':'Đổi ảnh đại diện';
+      document.getElementById('lNm').textContent=s?'Nombre':'Tên hiển thị';
+      document.getElementById('lDob').textContent=s?'Fecha de nacimiento':'Ngày tháng năm sinh';
+      document.getElementById('lGen').textContent=s?'Género':'Giới tính';
+      document.getElementById('lChar').textContent=s?'Personaje ARGMU':'Tên nhân vật / Class ARGMU';
+      document.getElementById('lBio').textContent=s?'Biografía':'Giới thiệu ngắn';
+      document.getElementById('zpSave').textContent=s?'Guardar perfil':'Lưu hồ sơ';
+      document.getElementById('zpImg').src=document.getElementById('topAvBtn').src;
+      document.getElementById('pNm').value=pr.name||localStorage.getItem('appchat_user')||'';
+      document.getElementById('pDob').value=pr.dob||'';
+      document.getElementById('pGen').value=pr.gen||'Nam';
+      document.getElementById('pChar').value=pr.char||'';
+      document.getElementById('pBio').value=pr.bio||'';
+      ov.classList.add('show');
+    };
+    document.getElementById('zpSave').onclick=()=>{
+      const o={av:document.getElementById('zpImg').src,name:document.getElementById('pNm').value.trim(),dob:document.getElementById('pDob').value,gen:document.getElementById('pGen').value,char:document.getElementById('pChar').value.trim(),bio:document.getElementById('pBio').value.trim()};
+      setP(o); document.getElementById('topAvBtn').src=o.av;
+      if(o.name){ localStorage.setItem('appchat_user',o.name); const ni=Array.from(document.querySelectorAll('#cfgModal input,.modal input')).find(i=>i.type==='text'||!i.type); if(ni){ni.value=o.name;ni.dispatchEvent(new Event('input',{bubbles:true}));} }
+      ov.classList.remove('show');
+    };
   });
 })();
 </script>

@@ -29,7 +29,7 @@ async def index(): return FileResponse("static/index.html")
 async def get_emojis():
     emj_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "emojis")
     os.makedirs(emj_dir, exist_ok=True)
-    exts = (".png", ".gif", ".webp", ".jpg", ".jpeg")
+    exts = (".png", ".gif", ".webp", ".jpg", ".jpeg", ".avif", ".svg", ".apng")
     items = []
     for fn in sorted(os.listdir(emj_dir)):
         if fn.lower().endswith(exts):

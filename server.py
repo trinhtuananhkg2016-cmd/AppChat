@@ -1,4 +1,4 @@
-﻿import json, os, time
+import json, os, time
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse

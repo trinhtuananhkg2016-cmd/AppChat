@@ -68,6 +68,26 @@ function renderMsg(m){let me=m.name===cfg.name,d=document.createElement('div');d
 async function sendMsg(){let t=inp.value.trim();if(!ws||ws.readyState!==1)return;if(!t){ws.send(JSON.stringify({name:cfg.name||'Guest',lang:cfg.lang||'vi',orig:'👍',tr:'👍',mode:'⚡ 0-AI',rpl:rplData}));clearRpl();return;}inp.value='';btnSend.textContent='👍';let ck=(cfg.lang||'vi')+':'+t.toLowerCase(),res=CACHE[ck]?{tr:CACHE[ck],mode:'⚡ Cache'}:await translateMsg(t,cfg.lang||'vi');if(res.mode==='✨ AI'){CACHE[ck]=res.tr;localStorage.setItem('appchat_cache',JSON.stringify(CACHE));}ws.send(JSON.stringify({name:cfg.name||'Guest',lang:cfg.lang||'vi',orig:t,tr:res.tr,mode:res.mode,rpl:rplData}));clearRpl();}
 function upMedia(el){let f=el.files[0];if(!f)return;let fd=new FormData();fd.append('file',f);fd.append('upload_preset',cfg.preset||'appchat');let xhr=new XMLHttpRequest();xhr.open('POST','https://api.'+'cloudinary.com'+'/v1_1/'+encodeURIComponent(cfg.cloud||'nc8qmax0')+'/auto/upload');xhr.upload.onprogress=e=>{if(e.lengthComputable)prog.style.width=Math.round(e.loaded*100/e.total)+'%';};xhr.onload=()=>{prog.style.width='0%';if(xhr.status===200){let j=JSON.parse(xhr.responseText);ws.send(JSON.stringify({name:cfg.name||'Guest',lang:cfg.lang||'vi',orig:f.type.startsWith('video')?'🎬 Video':'📷 Ảnh HD',tr:'',mode:'HD',media:j.secure_url,mtype:f.type.startsWith('video')?'video':'image'}));}else alert('Loi upload Cloudinary!');};xhr.send(fd);el.value='';}
 const EMJS=['😂','🤣','😭','😍','🥰','😎','😤','😡','😱','🤔','😴','💀','👍','👎','❤️','🔥','🎉','🙏','🤝','💪','⚔️','🛡️','💎','👑','🐉','🍀','🍻','✅','❌','⚡'];EMJS.forEach(e=>{let s=document.createElement('span');s.textContent=e;s.onclick=()=>{inp.value+=e;btnSend.textContent='➤';inp.focus();};emjBox.appendChild(s);});function toggleEmj(){emjBox.style.display=emjBox.style.display==='grid'?'none':'grid';}document.addEventListener('click',e=>{if(!e.target.closest('#emjBox')&&!e.target.closest('.btn-emj'))emjBox.style.display='none';});
-function connectWS(){let proto=location.protocol==='https:'?'wss://':'ws://';ws=new WebSocket(proto+location.host+'/ws');ws.onopen=()=>{st.textContent='Trực tuyến • 1 người';};ws.onmessage=e=>{let d=JSON.parse(e.data);if(d.sys==='online'){st.textContent='Trực tuyến • '+d.count+' người';return;}renderMsg(d);};ws.onclose=()=>{st.textContent='Mất kết nối, đang thử lại...';setTimeout(connectWS,2000);};}
+function connectWS(){let proto=location.protocol==='https:'?'wss://':'ws://';ws=new WebSocket(proto+location.host+'/ws');ws.onopen=()=>{st.textContent='Trực tuyến • 1 người';};ws.onmessage=e=>{let d=JSON.parse(e.data); if(window.saveLocalHist) window.saveLocalHist(d);if(d.sys==='online'){st.textContent='Trực tuyến • '+d.count+' người';return;}renderMsg(d);};ws.onclose=()=>{st.textContent='Mất kết nối, đang thử lại...';setTimeout(connectWS,2000);};}
 connectWS();
-</script></body></html>
+</script>
+<script>
+(function(){
+  const HK = 'appchat_hist_500';
+  window.getLocalHist = function(){
+    try { return JSON.parse(localStorage.getItem(HK) || '[]'); } catch(e){ return []; }
+  };
+  window.saveLocalHist = function(msg){
+    if(!msg || msg.sys) return;
+    let h = window.getLocalHist();
+    const key = msg.id || (msg.ts + '_' + (msg.txt || msg.url || ''));
+    if(!h.some(x => (x.id || (x.ts + '_' + (x.txt || x.url || ''))) === key)){
+      h.push(msg);
+      if(h.length > 500) h = h.slice(-500);
+      try { localStorage.setItem(HK, JSON.stringify(h)); } catch(e){}
+    }
+  };
+})();
+</script>
+
+</body></html>

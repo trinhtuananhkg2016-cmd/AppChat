@@ -6,7 +6,10 @@
       "Server_WebSocket_Chat": "@app.websocket(\"/ws\")",
       "Server_LuuLichSu_200Tin": "HISTORY[-100:]"
     },
-    "Cam_Code_Cu_Xung_Dot": ["exit(", "sys.exit("]
+    "Cam_Code_Cu_Xung_Dot": [
+      "exit(",
+      "sys.exit("
+    ]
   },
   "static\\index.html": {
     "Tinh_Nang_Hoat_Dong": {
@@ -17,8 +20,12 @@
       "UI_AnhTranVien_NhanHD": "mbadge",
       "UI_BangChon_Emoji": "toggleEmj",
       "UI_NutGuiNhanh_Like": "btnSend",
-      "UI_TrichDan_TraLoi": "setRpl"
+      "UI_TrichDan_TraLoi": "setRpl",
+      "UI_LuuLichSu_500Tin": "appchat_hist_500"
     },
-    "Cam_Code_Cu_Xung_Dot": ["appchatARGMU", "appchat_nc8qmax0"]
+    "Cam_Code_Cu_Xung_Dot": [
+      "appchatARGMU",
+      "appchat_nc8qmax0"
+    ]
   }
 }

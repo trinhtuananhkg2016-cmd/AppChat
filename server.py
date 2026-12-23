@@ -148,7 +148,7 @@ async def ws_chat(ws: WebSocket):
                         "last_seen": int(time.time())
                     }
                     chg = (u not in MEMBERS or any(o.get(k) != nr[k] for k in ("name", "avatar", "char")))
-                    is_bot = ("robottest" in u or "robottest" in nr["name"].lower())
+                    is_bot = (not u or "robottest" in u or nr["name"].strip().lower() in ("", "khách", "robottest"))
                     if not is_bot:
                         MEMBERS[u] = nr
                     if not is_bot: save_members(push_git=chg)

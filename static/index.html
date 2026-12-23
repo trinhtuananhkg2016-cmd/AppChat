@@ -198,7 +198,7 @@ window._ALL_MEMBERS=[];
 window._syncMeNow = function(){
   try{
     const c=JSON.parse(localStorage.getItem('appchat_cfg')||'{}'),pf=JSON.parse(localStorage.getItem('appchat_prof')||'{}'),em=localStorage.getItem('appchat_g_email')||'';
-    const p={sys:'hello',email:em,name:pf.name||c.name||(em?em.split('@')[0]:'Khách'),avatar:pf.avatar||c.avatar||'',char:pf.char||c.char||''};
+    const p={sys:'hello',email:em,name:pf.name||c.name||localStorage.getItem('appchat_name')||(em?em.split('@')[0]:''),avatar:localStorage.getItem('appchat_av')||localStorage.getItem('appchat_g_pic')||pf.avatar||c.avatar||'',char:pf.char||c.char||''};
     if(window._activeWS && window._activeWS.readyState===1) window._activeWS.send(JSON.stringify(p));
     else {
       const proto=location.protocol==='https:'?'wss:':'ws:';
@@ -231,7 +231,7 @@ function renderMembers(){
   const OWS=window.WebSocket;
   window.WebSocket=function(u,pr){
     const ws=pr?new OWS(u,pr):new OWS(u);
-    const hi=()=>{try{const c=JSON.parse(localStorage.getItem('appchat_cfg')||'{}'),pf=JSON.parse(localStorage.getItem('appchat_prof')||'{}'),em=localStorage.getItem('appchat_g_email')||'';ws.send(JSON.stringify({sys:'hello',email:em,name:pf.name||c.name||(em?em.split('@')[0]:'Khách'),avatar:pf.avatar||c.avatar||'',char:pf.char||c.char||''}));}catch(e){}};
+    const hi=()=>{try{const c=JSON.parse(localStorage.getItem('appchat_cfg')||'{}'),pf=JSON.parse(localStorage.getItem('appchat_prof')||'{}'),em=localStorage.getItem('appchat_g_email')||'';ws.send(JSON.stringify({sys:'hello',email:em,name:pf.name||c.name||localStorage.getItem('appchat_name')||(em?em.split('@')[0]:''),avatar:localStorage.getItem('appchat_av')||localStorage.getItem('appchat_g_pic')||pf.avatar||c.avatar||'',char:pf.char||c.char||''}));}catch(e){}};
     ws.addEventListener('open',hi);
     ws.addEventListener('message',ev=>{try{const d=JSON.parse(ev.data);if(d&&d.sys==='online'&&Array.isArray(d.members)){window._ALL_MEMBERS=d.members;if(document.getElementById('memModal')?.classList.contains('show'))renderMembers();}}catch(e){}});
     window._sendMemberHello=hi;return ws;

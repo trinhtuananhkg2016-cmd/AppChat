@@ -1,4 +1,43 @@
 <!DOCTYPE html><html lang="vi"><head>
+<script id="zalo-direct-ws-send">
+(function(){
+  const _WS = window.WebSocket;
+  window._allWS = [];
+  window.WebSocket = function(url, protocols){
+    const ws = protocols ? new _WS(url, protocols) : new _WS(url);
+    window._allWS.push(ws);
+    return ws;
+  };
+  window.WebSocket.prototype = _WS.prototype;
+  window.WebSocket.OPEN = _WS.OPEN;
+
+  function fireSend(){
+    const mi = Array.from(document.querySelectorAll('input,textarea')).find(i=>!i.closest('#cfgModal,.modal,#zpOv,#keyPop') && (i.type==='text'||!i.type||i.tagName==='TEXTAREA'));
+    if(!mi) return;
+    const txt = mi.value.trim();
+    if(!txt) return;
+    const openWS = (window._allWS || []).find(w => w && w.readyState === 1);
+    if(openWS){
+      const pr = JSON.parse(localStorage.getItem('appchat_profile')||'{}');
+      const user = pr.name || localStorage.getItem('appchat_user') || 'Thành viên';
+      const lang = (localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i) ? 'es' : 'vi';
+      const av = pr.av || localStorage.getItem('appchat_g_avatar') || '';
+      openWS.send(JSON.stringify({type:'chat', user:user, name:user, txt:txt, text:txt, msg:txt, lang:lang, av:av, avatar:av}));
+      mi.value = '';
+      mi.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function(){
+    const sb = document.getElementById('btnSend');
+    const mi = Array.from(document.querySelectorAll('input,textarea')).find(i=>!i.closest('#cfgModal,.modal,#zpOv,#keyPop') && (i.type==='text'||!i.type||i.tagName==='TEXTAREA'));
+    if(sb) sb.addEventListener('click', function(){ setTimeout(fireSend, 20); }, false);
+    if(mi) mi.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); setTimeout(fireSend, 20); }
+    }, false);
+  });
+})();
+</script>
 <script id="instant-dict-sync">
 (function(){
   const DK='appchat_dict_v1', _of=window.fetch;
@@ -666,7 +705,7 @@ window.addEventListener('DOMContentLoaded', function(){
   // Icon anh net manh den trang
   const bwSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
   document.querySelectorAll('button, label, span').forEach(e=>{
-    if(e.children.length===0 && /🖼|📷/.test(e.textContent)){ e.innerHTML = bwSvg; e.style.display='inline-flex'; e.style.alignItems='center'; }
+    if(e.children.length===0 && /🖼|📷/.test(e.textContent)){ e.innerHTML = bwSvg; e.style.cssText='display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;'; if(e.parentElement){e.parentElement.style.display='flex';e.parentElement.style.alignItems='center';e.parentElement.style.justifyContent='center';e.parentElement.style.padding='0';} }
   });
 
   // Dong bo ten Gmail vao o input goc va tu dong kich hoat ket noi WebSocket goc

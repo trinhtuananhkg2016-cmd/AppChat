@@ -691,4 +691,37 @@ window.addEventListener('DOMContentLoaded', function(){
   }
 });
 </script>
+<script id="zalo-force-send">
+(function(){
+  function ensureOrigConn(){
+    try {
+      if(typeof connectWS === 'function' && (!window.ws || ws.readyState !== 1)){
+        connectWS();
+      }
+    } catch(e){}
+  }
+  setInterval(ensureOrigConn, 2000);
+  window.addEventListener('DOMContentLoaded', function(){
+    const sb = document.getElementById('btnSend');
+    const mi = Array.from(document.querySelectorAll('input,textarea')).find(i=>!i.closest('#cfgModal,.modal,#zpOv,#keyPop') && (i.type==='text'||!i.type||i.tagName==='TEXTAREA'));
+    if(sb){
+      sb.style.pointerEvents = 'auto';
+      sb.addEventListener('click', function(){
+        ensureOrigConn();
+        if('sendMsg' && typeof window['sendMsg'] === 'function'){
+          try{ window['sendMsg'](); }catch(e){}
+        }
+      }, true);
+    }
+    if(mi){
+      mi.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' && !e.shiftKey){
+          e.preventDefault();
+          if(sb) sb.click();
+        }
+      }, true);
+    }
+  });
+})();
+</script>
 </body></html>

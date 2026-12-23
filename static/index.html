@@ -333,24 +333,7 @@ setInterval(function(){
   });
 }, 400);
 </script>
-<script id="zalo-boot-loader-js">
-(function(){
-  fetch('/ping').catch(()=>{});
-  const es=(localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i);
-  const d=document.createElement('div'); d.id='bootLoader';
-  d.innerHTML='<div class="bl-logo">AC</div><div class="bl-spin"></div><div class="bl-txt">'+(es?'Cargando AppChat...':'Đang tải AppChat...')+'</div><div class="bl-sub" id="blSub">'+(es?'Conectando con el servidor...':'Đang kết nối máy chủ...')+'</div><button id="blSkip" type="button" style="display:none;margin-top:14px;padding:7px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:600;font-size:13px;cursor:pointer">'+(es?'Entrar ahora':'Vào phòng chat ngay')+'</button>';
-  document.body.appendChild(d);
-  const closeLd=()=>{ if(!d.classList.contains('hide')){ d.classList.add('hide'); setTimeout(()=>d.remove(),250); } };
-  document.getElementById('blSkip').onclick=closeLd;
-  setTimeout(()=>{ const sk=document.getElementById('blSkip'); if(sk) sk.style.display='inline-block'; }, 4000);
-  setTimeout(closeLd, 15000);
-  const iv=setInterval(()=>{
-    const ok=Array.from(document.querySelectorAll('header div,header span,.hdr div,.hdr span,#hdr div,#hdr span')).some(e=>!e.children.length && /Trực tuyến|En línea/i.test(e.textContent));
-    const cfgOpen=Array.from(document.querySelectorAll('#cfgModal,.modal,[id*="cfg"]')).some(m=>getComputedStyle(m).display!=='none');
-    if(ok||cfgOpen){ closeLd(); clearInterval(iv); }
-  }, 200);
-})();
-</script>
+
 <script id="zalo-auto-login-prompt">
 window.addEventListener('DOMContentLoaded', function(){
   setTimeout(function(){
@@ -394,6 +377,42 @@ window.addEventListener('DOMContentLoaded', function(){
     }, 300);
   }
   setInterval(mountG, 400);
+})();
+</script>
+<script id="zalo-boot-loader-js">
+(function(){
+  const es=(localStorage.getItem('appchat_lang')||'vi').match(/ar|es/i);
+  const d=document.createElement('div'); d.id='bootLoader';
+  d.innerHTML='<div class="bl-logo">AC</div><div class="bl-spin"></div><div class="bl-txt">'+(es?'Conectando a AppChat...':'Đang kết nối AppChat...')+'</div><div class="bl-sub" id="blSub">'+(es?'Esperando respuesta del servidor...':'Đang chờ máy chủ phản hồi (15-30s nếu ngủ đông)...')+'</div>';
+  document.body.appendChild(d);
+
+  // Tu dong kich hoat ket noi WebSocket neu app chua tu chay
+  function kickWS(){
+    if(window._wsActive) return;
+    const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    const ws = new WebSocket(proto + location.host + '/ws');
+    ws.onopen = () => {
+      window._wsActive = true;
+      document.querySelectorAll('header div,header span,.hdr div,.hdr span,#hdr div,#hdr span').forEach(e=>{
+        if(!e.children.length && /Đang kết nối|Conectando/i.test(e.textContent)) e.textContent = es ? '● En línea' : '● Trực tuyến';
+      });
+    };
+    ws.onclose = () => { window._wsActive = false; setTimeout(kickWS, 2500); };
+  }
+  setTimeout(kickWS, 1200);
+
+  const iv=setInterval(()=>{
+    const ok = window._wsActive || Array.from(document.querySelectorAll('header div,header span,.hdr div,.hdr span,#hdr div,#hdr span')).some(e=>!e.children.length && /Trực tuyến|En línea/i.test(e.textContent));
+    if(ok){
+      d.classList.add('hide'); clearInterval(iv); setTimeout(()=>d.remove(),250);
+      // Neu chua co ten thi tu dong mo bang Dang nhap Google / Nhap ten ngay sau khi vao
+      const inp = document.querySelector('#cfgModal input[type="text"], .modal input[type="text"], [id*="cfg"] input[type="text"]');
+      if(inp && !inp.value.trim()){
+        const md = document.querySelector('#cfgModal, .modal, [id*="cfg"]');
+        if(md) md.style.setProperty('display','flex','important');
+      }
+    }
+  }, 250);
 })();
 </script>
 </body></html>

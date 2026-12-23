@@ -618,4 +618,15 @@ window.addEventListener('DOMContentLoaded', function(){
   }, 200);
 })();
 </script>
+<script id="zalo-clean-gear">
+setInterval(function(){
+  var zm = document.getElementById('zaloMenu'); if(zm) zm.remove();
+  document.querySelectorAll('header button, header span, header div, .hdr button, .hdr span, #hdr button, #hdr span').forEach(function(e){
+    if(e.children.length === 0 && e.textContent.trim() === '⚙'){
+      var box = e.closest('button') || e;
+      box.style.setProperty('display', 'none', 'important');
+    }
+  });
+}, 300);
+</script>
 </body></html>

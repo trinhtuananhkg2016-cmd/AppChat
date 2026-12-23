@@ -4,7 +4,8 @@
     "Tinh_Nang_Hoat_Dong": {
       "Server_Ping_GiuThuc": "@app.get(\"/ping\")",
       "Server_WebSocket_Chat": "@app.websocket(\"/ws\")",
-      "Server_LuuLichSu_200Tin": "HISTORY[-100:]"
+      "Server_LuuLichSu_200Tin": "HISTORY[-100:]",
+      "API_ThuMuc_Emoji_TuyChinh": "/api/emojis"
     },
     "Cam_Code_Cu_Xung_Dot": [
       "exit(",
@@ -21,7 +22,8 @@
       "UI_BangChon_Emoji": "toggleEmj",
       "UI_NutGuiNhanh_Like": "btnSend",
       "UI_TrichDan_TraLoi": "setRpl",
-      "UI_LuuLichSu_500Tin": "appchat_hist_500"
+      "UI_LuuLichSu_500Tin": "appchat_hist_500",
+      "UI_Emoji_Pepe_Dong_2Tab": "fmtCustomEmj"
     },
     "Cam_Code_Cu_Xung_Dot": [
       "appchatARGMU",

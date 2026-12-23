@@ -27,7 +27,7 @@ async def index(): return FileResponse("static/index.html")
 
 @app.get("/api/emojis")
 async def get_emojis():
-    emj_dir = os.path.join(BASE_DIR, "static", "emojis")
+    emj_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "emojis")
     os.makedirs(emj_dir, exist_ok=True)
     exts = (".png", ".gif", ".webp", ".jpg", ".jpeg")
     items = []

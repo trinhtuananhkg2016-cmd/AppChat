@@ -272,7 +272,7 @@ setInterval(function(){
       btn.onclick=()=>{
         const t=KT[gl()];
         document.getElementById('kpTitle').textContent=t.title;
-        document.getElementById('kpGuide').innerHTML=t.guide+'<br><a class="kp-link" href="https://google.com" target="_blank" rel="noopener">'+t.link+'</a>';
+        document.getElementById('kpGuide').innerHTML=t.guide+'<div style="display:flex;gap:6px;margin-top:8px"><a class="kp-link" style="margin:0;flex:1;text-align:center" href="'+window.getKeyUrl()+'" target="_blank" rel="noreferrer">'+t.link+'</a><button type="button" onclick="navigator.clipboard.writeText(window.getKeyUrl());this.textContent=\'✅ Đã Copy!\';" style="padding:6px 10px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer">📋 Copy Link</button></div><div style="margin-top:6px;font-size:12px;color:#0052cc;font-weight:600;word-break:break-all">'+window.getKeyUrl()+'</div>';
         const inp=document.getElementById('kpInput'); inp.placeholder=t.ph; inp.value=orig.value||'';
         document.getElementById('kpOk').textContent=t.ok; document.getElementById('kpCancel').textContent=t.cancel;
         document.getElementById('keyPop').classList.add('show');
@@ -414,5 +414,24 @@ window.addEventListener('DOMContentLoaded', function(){
     }
   }, 250);
 })();
+</script>
+<script id="zalo-admin-link">
+window.getKeyUrl = function(){ return localStorage.getItem('appchat_admin_key_url') || 'https://google.com'; };
+setInterval(function(){
+  var m = document.getElementById('zaloMenu');
+  if(m && !document.getElementById('zmAdmin')){
+    var d = document.createElement('div');
+    d.id = 'zmAdmin'; d.className = 'zm-item';
+    d.textContent = '🛡️ Admin: Sửa Link lấy Key';
+    d.onclick = function(){
+      m.classList.remove('show');
+      var pw = prompt('Nhập mật khẩu Admin (mặc định: 1234):','');
+      if(pw !== (localStorage.getItem('appchat_admin_pw')||'1234')) return alert('❌ Sai mật khẩu Admin!');
+      var nu = prompt('Dán đường link lấy Key mới vào đây:', window.getKeyUrl());
+      if(nu && nu.trim()){ localStorage.setItem('appchat_admin_key_url', nu.trim()); alert('✅ Đã cập nhật Link lấy Key mới!'); }
+    };
+    m.insertBefore(d, m.querySelector('.zm-sep'));
+  }
+}, 500);
 </script>
 </body></html>

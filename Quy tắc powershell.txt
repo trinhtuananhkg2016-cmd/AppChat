@@ -16,13 +16,13 @@
 - Cloudinary: Cloud Name = nc8qmax0 | Preset = appchat
 
 3. DANH SÁCH FILE HIỆN CÓ TRONG D:\AppChat:
-- .git (23/12 17:24)
+- .git (23/12 17:30)
 - .gitignore (23/12 11:19)
-- LICH_SU_LAM_VIEC.txt (23/12 17:30)
-- Quy tắc powershell.txt (23/12 17:24)
+- LICH_SU_LAM_VIEC.txt (23/12 17:33)
+- Quy tắc powershell.txt (23/12 17:30)
 - Tính năng AppChat.json (23/12 11:57)
 - Tính năng AppChat.txt (23/12 11:21)
-- _Trash (23/12 17:30)
+- _Trash (23/12 17:32)
 - __pycache__ (23/12 11:21)
 - kiem_tra.py (23/12 11:34)
 - linkwed.txt (23/12 11:27)

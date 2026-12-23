@@ -360,9 +360,9 @@ setInterval(()=>{
           }
           
         }
-        syncBtn(); if(isOn()){ _regWebPush().then(()=>fetch('/api/push_test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{})); } new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); if(isOn()){ _regWebPush().then(()=>fetch('/api/push_test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{})); } }).observe(newBtn,{childList:true,characterData:true,subtree:true});
+        syncBtn(); if(isOn()){ _regWebPush(true); } new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); if(isOn()){ _regWebPush(true); } }).observe(newBtn,{childList:true,characterData:true,subtree:true});
       });
-      syncBtn(); if(isOn()){ _regWebPush().then(()=>fetch('/api/push_test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{})); } new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); if(isOn()){ _regWebPush().then(()=>fetch('/api/push_test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{})); } }).observe(newBtn,{childList:true,characterData:true,subtree:true});
+      syncBtn(); if(isOn()){ _regWebPush(true); } new MutationObserver(()=>{ if(newBtn.textContent.includes('500')) syncBtn(); if(isOn()){ _regWebPush(true); } }).observe(newBtn,{childList:true,characterData:true,subtree:true});
     }
   });
 
@@ -485,16 +485,26 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <script id="webPushClientJs">
-async function _regWebPush(){
+async function _regWebPush(forceAsk){
+  const btn = document.getElementById('btnClrHist');
   try{
     if(localStorage.getItem('appchat_notif')==='0') return;
-    if(!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    if(Notification.permission !== 'granted') return;
+    if(!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)){
+      if(btn && forceAsk) btn.textContent = '⚠️ Thiết bị chưa hỗ trợ Push';
+      return;
+    }
+    let perm = Notification.permission;
+    if(perm !== 'granted'){
+      perm = await Notification.requestPermission();
+    }
+    if(perm !== 'granted'){
+      if(btn && forceAsk) btn.textContent = '🚫 Trình duyệt đang chặn quyền Thông báo';
+      return;
+    }
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if(!sub){
       const r = await fetch('/api/vapid_pub').then(x=>x.json());
-      if(!r || !r.pub) return;
       const pad = '='.repeat((4 - r.pub.length % 4) % 4);
       const raw = atob((r.pub + pad).replace(/-/g,'+').replace(/_/g,'/'));
       const key = new Uint8Array([...raw].map(c=>c.charCodeAt(0)));
@@ -502,7 +512,13 @@ async function _regWebPush(){
     }
     const nm = (JSON.parse(localStorage.getItem('appchat_cfg')||'{}').name || '').trim();
     await fetch('/api/push_sub', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sub, name: nm }) });
-  }catch(e){}
+    if(forceAsk){
+      await fetch('/api/push_test', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+      if(btn) btn.textContent = '🔔 Thông báo: Đã kích hoạt chuẩn!';
+    }
+  }catch(e){
+    if(btn && forceAsk) btn.textContent = '⚠️ Lỗi Push: ' + (e.message||e);
+  }
 }
 window.addEventListener('load', () => setTimeout(_regWebPush, 1800));
 </script>

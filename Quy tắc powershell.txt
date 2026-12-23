@@ -1,0 +1,30 @@
+=== QUY TẮC SỬA CODE & VẬN HÀNH DỰ ÁN D:\AppChat ===
+
+0. TƯ DUY QUÂN SƯ TỐI CAO:
+- Luôn thảo luận, phân tích Lợi/Hại, cảnh báo nếu tốn lượt AI và chỉ xuất lệnh PowerShell khi có xác nhận "ok" (trừ khi sửa lỗi đã rõ nguyên nhân).
+- Giải pháp ưu tiên 0 lượt AI (từ điển `dict.json` + `localStorage` cache) và giữ nguyên cơ chế gọi Gemini bằng Key cá nhân trên máy khách để tách IP 100%.
+
+1. KỶ LUẬT BẢO VỆ & ĐẨY CODE TỰ ĐỘNG:
+- Sao lưu vào `D:\AppChat\_Trash\<TenFile>_YYYYMMDD_HHMMSS.bak` trước khi sửa và dọn file cũ hơn 3 ngày.
+- Mọi bản sửa bắt buộc chạy `python D:\AppChat\kiem_tra.py` để kiểm tra cú pháp AST, Whitelist tính năng (`Tính năng AppChat.json`), ghi nhật ký vào `LICH_SU_LAM_VIEC.txt` và cập nhật danh sách file bên dưới.
+- Sau khi `kiem_tra.py` báo thành công, tự động chạy `git add .`, `git commit`, `git push -u origin main --force` để Render tự động cập nhật bản mới sau ~40 giây.
+- Cấm dùng lệnh `exit` trong PowerShell trực tiếp (dùng `return` hoặc `if/else`). Chia khung tối đa 2.500 ký tự/khung, xuất trọn bộ khi <= 5.500 ký tự.
+
+2. THÔNG SỐ HỆ THỐNG CỐ ĐỊNH:
+- Web/App URL: https://onrender.com
+- GitHub Repo: https://github.com
+- Cloudinary: Cloud Name = nc8qmax0 | Preset = appchat
+
+3. DANH SÁCH FILE HIỆN CÓ TRONG D:\AppChat:
+- .git (23/12 11:16)
+- .gitignore (23/12 11:19)
+- LICH_SU_LAM_VIEC.txt (23/12 11:19)
+- Quy tắc powershell.txt (23/12 11:19)
+- Tính năng AppChat.json (23/12 11:19)
+- Tính năng AppChat.txt (23/12 11:19)
+- _Trash (23/12 11:19)
+- __pycache__ (23/12 09:33)
+- kiem_tra.py (23/12 11:19)
+- requirements.txt (23/12 11:16)
+- server.py (23/12 11:16)
+- static (23/12 09:31)

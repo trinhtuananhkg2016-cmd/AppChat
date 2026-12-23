@@ -1,0 +1,18 @@
+====================================================================
+        SỔ TAY TÍNH NĂNG HỆ THỐNG APPCHAT ARGMU (VIỆT HÓA CÓ DẤU)
+====================================================================
+- Link Web & App PWA chính thức: https://onrender.com
+- Kho GitHub đồng bộ tự động: https://github.com
+- Kho Ảnh HD & Video Cloudinary: Cloud Name = nc8qmax0 | Preset = appchat (Unsigned)
+
+1. Kiến trúc 1 Phòng Chat Duy Nhất (VN <-> AR):
+   - Giao tiếp thời gian thực qua FastAPI + WebSocket, lưu lịch sử 200 tin gần nhất.
+   - Hỗ trợ cài đặt thành App độc lập (PWA) trên Android/iOS qua manifest.json & sw.js.
+
+2. Bộ não dịch 2 chiều tách IP 100%:
+   - Tra từ điển lóng ARGMU (1.580 từ trong static/dict.json) + Cache trình duyệt 0 lượt AI.
+   - Gọi thẳng Google Gemini API từ IP của từng người dùng qua Key cá nhân (không chung IP).
+
+3. Tiện ích nhắn tin chuẩn hiện đại:
+   - Gửi Ảnh HD & Video trực tiếp qua CDN Cloudinary, hiển thị tràn viền có nhãn HD & giờ gửi.
+   - Bảng chọn 30 Emoji thông dụng, nút gửi nhanh 👍 (tự đổi thành ➤ khi gõ chữ) và trả lời trích dẫn ↩.

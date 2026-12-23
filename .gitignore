@@ -1,0 +1,4 @@
+_Trash/
+__pycache__/
+*.pyc
+chat_history.json

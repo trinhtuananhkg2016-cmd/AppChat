@@ -1,90 +1,172 @@
-import json, os, time
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+import base64, json, os, threading, time, urllib.request
+from fastapi import FastAPI, WebSocket
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
-HIST_FILE = "chat_history.json"
+HIST_FILE, MEM_FILE, CFG_FILE = "chat_history.json", "members.json", "admin_cfg.json"
 HISTORY = json.load(open(HIST_FILE, encoding="utf-8")) if os.path.exists(HIST_FILE) else []
-CLIENTS = []
+MEMBERS = json.load(open(MEM_FILE, encoding="utf-8")) if os.path.exists(MEM_FILE) else {}
+ADMIN_CFG = json.load(open(CFG_FILE, encoding="utf-8")) if os.path.exists(CFG_FILE) else {"key_url": "https://google.com"}
+CLIENTS = {}
+_LOCK = threading.Lock()
+
+def _sync_gh():
+    tok = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not tok:
+        return
+    repo = os.environ.get("GITHUB_REPO", "trinhtuananhkg2016-cmd/AppChat").strip()
+    url = f"https://github.com{repo}/contents/{MEM_FILE}"
+    hdr = {"Authorization": f"token {tok}", "User-Agent": "AppChat"}
+    with _LOCK:
+        try:
+            sha = None
+            try:
+                req_g = urllib.request.Request(url, headers=hdr)
+                with urllib.request.urlopen(req_g, timeout=10) as r:
+                    sha = json.loads(r.read().decode()).get("sha")
+            except Exception:
+                pass
+            raw = json.dumps(MEMBERS, ensure_ascii=False).encode()
+            body = {"message": "chore: members", "content": base64.b64encode(raw).decode()}
+            if sha:
+                body["sha"] = sha
+            h2 = {**hdr, "Content-Type": "application/json"}
+            req_p = urllib.request.Request(url, data=json.dumps(body).encode(), headers=h2, method="PUT")
+            urllib.request.urlopen(req_p, timeout=10).close()
+        except Exception:
+            pass
+
+def save_members(push_git=False):
+    try:
+        json.dump(MEMBERS, open(MEM_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+    if push_git:
+        threading.Thread(target=_sync_gh, daemon=True).start()
+
+for m in HISTORY:
+    u = (m.get("email") or m.get("name") or "").strip().lower()
+    if u and u not in MEMBERS:
+        MEMBERS[u] = {
+            "uid": u,
+            "name": m.get("name") or u.split("@")[0],
+            "avatar": m.get("avatar") or m.get("av") or "",
+            "char": m.get("char") or "",
+            "last_seen": m.get("ts") or 0
+        }
 
 def save_hist():
     try:
-        with open(HIST_FILE, "w", encoding="utf-8") as f:
-            json.dump(HISTORY[-200:], f, ensure_ascii=False)
+        json.dump(HISTORY[-200:], open(HIST_FILE, "w", encoding="utf-8"), ensure_ascii=False)
     except Exception:
         pass
 
+def get_member_list():
+    on_u = {v.get("uid") for v in CLIENTS.values() if v.get("uid")}
+    arr = []
+    for k, v in MEMBERS.items():
+        arr.append({
+            "uid": k,
+            "name": v.get("name") or "Thành viên",
+            "avatar": v.get("avatar") or "",
+            "char": v.get("char") or "",
+            "online": k in on_u,
+            "last_seen": v.get("last_seen", 0)
+        })
+    arr.sort(key=lambda x: (0 if x["online"] else 1, -x["last_seen"], x["name"].lower()))
+    return arr
+
 async def broadcast_online():
-    msg = json.dumps({"sys": "online", "count": len(CLIENTS)})
-    for c in list(CLIENTS):
-        try: await c.send_text(msg)
-        except Exception: pass
+    ml = get_member_list()
+    cnt = sum(1 for x in ml if x["online"]) or len(CLIENTS)
+    msg = json.dumps({"sys": "online", "count": cnt, "members": ml}, ensure_ascii=False)
+    for c in list(CLIENTS.keys()):
+        try:
+            await c.send_text(msg)
+        except Exception:
+            pass
 
 @app.get("/")
-async def index(): return FileResponse("static/index.html")
+async def index():
+    return FileResponse("static/index.html")
 
 @app.get("/api/emojis")
 async def get_emojis():
-    emj_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "emojis")
-    os.makedirs(emj_dir, exist_ok=True)
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "emojis")
+    os.makedirs(d, exist_ok=True)
     exts = (".png", ".gif", ".webp", ".jpg", ".jpeg", ".avif", ".svg", ".apng")
-    items = []
-    for fn in sorted(os.listdir(emj_dir)):
-        if fn.lower().endswith(exts):
-            items.append({"name": os.path.splitext(fn)[0], "file": fn})
+    items = [{"name": os.path.splitext(f)[0], "file": f} for f in sorted(os.listdir(d)) if f.lower().endswith(exts)]
     return {"items": items}
 
-@app.get("/ping")
-async def ping(): return {"ok": True, "online": len(CLIENTS), "ts": int(time.time())}
+@app.get("/api/members")
+async def api_members():
+    return {"members": get_member_list()}
 
-async def _send_all(msg_str: str):
-    dead = []
-    for c in list(CLIENTS):
+@app.get("/ping")
+async def ping():
+    return {"ok": True, "online": len(CLIENTS), "ts": int(time.time())}
+
+async def _send_all(s: str):
+    for c in list(CLIENTS.keys()):
         try:
-            await c.send_text(msg_str)
+            await c.send_text(s)
         except Exception:
-            dead.append(c)
-    for d in dead:
-        if d in CLIENTS:
-            CLIENTS.remove(d)
+            CLIENTS.pop(c, None)
 
 @app.websocket("/ws")
 async def ws_chat(ws: WebSocket):
     await ws.accept()
-    CLIENTS.append(ws)
+    CLIENTS[ws] = {"uid": "", "name": ""}
     await broadcast_online()
     try:
         for m in HISTORY[-100:]:
             await ws.send_text(json.dumps(m, ensure_ascii=False))
         while True:
-            data = json.loads(await ws.receive_text())
-            data["ts"] = int(time.time())
-            data.setdefault("id", f"{data['ts']}_{len(HISTORY)}_{os.urandom(2).hex()}")
-            HISTORY.append(data)
+            d = json.loads(await ws.receive_text())
+            if d.get("sys") == "hello":
+                u = (d.get("email") or d.get("name") or "").strip().lower()
+                if u:
+                    CLIENTS[ws] = {"uid": u, "name": d.get("name") or ""}
+                    o = MEMBERS.get(u, {})
+                    nr = {
+                        "uid": u,
+                        "name": (d.get("name") or o.get("name") or u.split("@")[0]).strip(),
+                        "avatar": (d.get("avatar") or o.get("avatar") or "").strip(),
+                        "char": (d.get("char") or o.get("char") or "").strip(),
+                        "last_seen": int(time.time())
+                    }
+                    chg = (u not in MEMBERS or any(o.get(k) != nr[k] for k in ("name", "avatar", "char")))
+                    MEMBERS[u] = nr
+                    save_members(push_git=chg)
+                    await broadcast_online()
+                continue
+            d["ts"] = int(time.time())
+            d.setdefault("id", f"{d['ts']}_{len(HISTORY)}_{os.urandom(2).hex()}")
+            HISTORY.append(d)
             if len(HISTORY) > 200:
                 HISTORY.pop(0)
             save_hist()
-            await _send_all(json.dumps(data, ensure_ascii=False))
+            await _send_all(json.dumps(d, ensure_ascii=False))
     except Exception:
         pass
     finally:
-        if ws in CLIENTS:
-            CLIENTS.remove(ws)
+        CLIENTS.pop(ws, None)
         await broadcast_online()
-CFG_FILE = "admin_cfg.json"
-ADMIN_CFG = json.load(open(CFG_FILE, encoding="utf-8")) if os.path.exists(CFG_FILE) else {"key_url": "https://aistudio.google.com/app/apikey"}
 
 @app.get("/api/cfg")
-async def get_cfg(): return ADMIN_CFG
+async def get_cfg():
+    return ADMIN_CFG
 
 @app.post("/api/cfg")
-async def set_cfg(data: dict):
-    if data.get("email", "").lower() != "trinhtuananhkg2016@gmail.com":
+async def set_cfg(d: dict):
+    if d.get("email", "").lower() != "trinhtuananhkg2016@gmail.com":
         return {"ok": False}
-    if data.get("key_url"):
-        ADMIN_CFG["key_url"] = data["key_url"].strip()
-        try: json.dump(ADMIN_CFG, open(CFG_FILE, "w", encoding="utf-8"), ensure_ascii=False)
-        except Exception: pass
+    if d.get("key_url"):
+        ADMIN_CFG["key_url"] = d["key_url"].strip()
+        try:
+            json.dump(ADMIN_CFG, open(CFG_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+        except Exception:
+            pass
     return {"ok": True, "cfg": ADMIN_CFG}

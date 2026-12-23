@@ -151,6 +151,16 @@ if srv_mod and not loi:
             except Exception as e:
                 loi.append(f"[GIA LAP THAT 6 - CHAT ENTER] Go chu bam Enter khong gui/hien tin nhan: {str(e).splitlines()[0]}")
 
+            # 8. Kiem tra mo Danh sach thanh vien
+            try:
+                page.evaluate("() => { if(window._syncMeNow) _syncMeNow(); openMemModal(); }"); page.wait_for_timeout(800)
+                page.wait_for_selector("#memModal.show", timeout=2000)
+                if not page.locator("#memList .mem-dot").first.is_visible():
+                    loi.append("[GIA LAP THAT 8 - DANH SACH THANH VIEN] Thieu cham xanh online!")
+                page.click("#memModal .mem-close", timeout=2000)
+            except Exception as e:
+                loi.append(f"[GIA LAP THAT 8 - DANH SACH THANH VIEN] {str(e).splitlines()[0]}")
+
             # 7. Kiem tra loi JS ngam trong Console trinh duyet
             for je in js_errs:
                 loi.append(f"[GIA LAP THAT 7 - LOI JS CONSOLE] {je}")

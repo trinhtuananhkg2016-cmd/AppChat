@@ -448,4 +448,50 @@ window.addEventListener('DOMContentLoaded', function(){
   }, 400);
 })();
 </script>
+<style id="zalo-login-gate-css">
+#loginGate{position:fixed;inset:0;background:#f4f5f7;z-index:99990;display:none;align-items:center;justify-content:center;padding:16px}
+#loginGate.show{display:flex}
+.lg-card{background:#fff;width:100%;max-width:360px;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.12);border:1px solid #e5e7eb}
+.lg-logo{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#0068ff,#00a884);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.lg-title{font-size:20px;font-weight:800;color:#0f172a;margin-bottom:6px}
+.lg-sub{font-size:13.5px;color:#64748b;margin-bottom:20px}
+#gGateBtn{display:flex;justify-content:center;min-height:44px}
+</style>
+<script id="zalo-login-gate-js">
+(function(){
+  const CID="1065944057483-f7kgu6cfb10b66jos44rnqlj5j3qj9rp"+".apps.googleusercontent.com";
+  function parseJwt(t){ try{ return JSON.parse(decodeURIComponent(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''))); }catch(e){ return null; } }
+  window.addEventListener('DOMContentLoaded',()=>{
+    const g=document.createElement('div'); g.id='loginGate';
+    g.innerHTML='<div class="lg-card"><div class="lg-logo">AC</div><div class="lg-title">AppChat ARGMU</div><div class="lg-sub">Đăng nhập bằng Gmail để vào phòng chat<br><span style="font-size:12px">Inicia sesión con Gmail para entrar</span></div><div id="gGateBtn"></div></div>';
+    document.body.appendChild(g);
+    function checkGate(){
+      const em=localStorage.getItem('appchat_g_email')||'';
+      if(!em) g.classList.add('show'); else g.classList.remove('show');
+    }
+    checkGate();
+    const iv=setInterval(()=>{
+      if(window.google && google.accounts && google.accounts.id){
+        clearInterval(iv);
+        google.accounts.id.initialize({
+          client_id: CID,
+          callback: (res)=>{
+            const u=parseJwt(res.credential); if(!u) return;
+            localStorage.setItem('appchat_g_email', u.email||'');
+            localStorage.setItem('appchat_g_avatar', u.picture||'');
+            const ni=Array.from(document.querySelectorAll('input')).find(i=>i.type==='text'||!i.type);
+            if(ni){ ni.value=u.name; ni.dispatchEvent(new Event('input',{bubbles:true})); }
+            const sb=Array.from(document.querySelectorAll('button')).find(b=>/Lưu & Vào|Guardar y Entrar/i.test(b.textContent));
+            if(sb) sb.click();
+            checkGate();
+          }
+        });
+        google.accounts.id.renderButton(document.getElementById('gGateBtn'),{theme:'filled_blue',size:'large',width:280,shape:'pill'});
+      }
+    },300);
+    // Khi bam Dang xuat thi xoa ca email de quay ve cong dang nhap
+    document.addEventListener('click',e=>{ if(e.target && e.target.id==='zm4'){ localStorage.removeItem('appchat_g_email'); localStorage.removeItem('appchat_g_avatar'); } },true);
+  });
+})();
+</script>
 </body></html>

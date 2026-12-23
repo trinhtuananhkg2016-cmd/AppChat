@@ -6,7 +6,8 @@
                                                   "Server_WebSocket_Chat":  "@app.websocket(\"/ws\")",
                                                   "Server_LuuLichSu_200Tin":  "HISTORY[-100:]",
                                                   "API_ThuMuc_Emoji_TuyChinh":  "/api/emojis",
-                                                  "Server_DanhBa_ThanhVien_VinhVien":  "get_member_list"
+                                                  "Server_DanhBa_ThanhVien_VinhVien":  "get_member_list",
+                                                  "Server_Android_APK_FullScreen_AssetLinks":  "assetlinks"
                                               },
                       "Cam_Code_Cu_Xung_Dot":  [
                                                    "exit(",

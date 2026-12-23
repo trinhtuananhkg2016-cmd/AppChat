@@ -110,6 +110,11 @@ async def get_emojis():
 async def api_members():
     return {"members": get_member_list()}
 
+
+@app.get("/.well-known/assetlinks.json")
+async def assetlinks():
+    return [{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "com.onrender.appchat_vct4.twa", "sha256_cert_fingerprints": ["F2:E5:1C:C1:4A:13:5B:8D:8E:26:D1:03:C9:C4:3D:01:9F:22:22:50:2F:AF:38:2B:2F:73:A1:31:D8:E2:A4:9C"]}}]
+
 @app.get("/ping")
 async def ping():
     return {"ok": True, "online": len(CLIENTS), "ts": int(time.time())}

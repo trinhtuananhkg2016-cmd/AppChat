@@ -90,6 +90,24 @@ input[value="nc8qmax0"],input[value="appchat"],#cloudName,#uploadPreset,#cname,#
 .zm-item{padding:10px 14px;font-size:14px;cursor:pointer;color:#111827}.zm-item:hover{background:#f3f4f6}
 .zm-sep{height:1px;background:#e5e7eb;margin:4px 0}.zm-danger{color:#dc2626!important}
 </style>
+<style id="zalo-cfg-fix">
+#cfgModal input,.modal input,[id*="cfg"] input,[class*="modal"] input,.box input{
+  background:#f0f6ff!important;color:#0f172a!important;border:1.5px solid #93c5fd!important;
+  border-radius:10px!important;padding:11px 12px!important;opacity:1!important;
+}
+#cfgModal input:focus,.modal input:focus,[id*="cfg"] input:focus,.box input:focus{
+  background:#ffffff!important;border-color:#0052cc!important;box-shadow:0 0 0 3px rgba(0,82,204,.15)!important;
+}
+#cfgModal input::placeholder,.modal input::placeholder,[id*="cfg"] input::placeholder,.box input::placeholder{
+  color:#64748b!important;opacity:1!important;
+}
+#cfgModal h1,#cfgModal h2,#cfgModal h3,.modal h1,.modal h2,.modal h3,[id*="cfg"] h2,[id*="cfg"] h3,.box h2,.box h3{
+  color:#0052cc!important;font-weight:700!important;
+}
+#cfgModal button[onclick*="save"],.btn-save,[id*="cfg"] button:last-of-type,.box button:last-of-type{
+  background:linear-gradient(135deg,#0068ff,#004bb5)!important;color:#ffffff!important;border:none!important;font-weight:700!important;
+}
+</style>
 </head><body>
 <header><div class="brand"><div class="logo">AC</div><div><div class="bname">App<span>Chat</span> ARGMU</div><div class="st"><span class="dot"></span><span id="st">Đang kết nối...</span></div></div></div>
 <button class="btn-ic" onclick="openCfg()" title="Cài đặt">⚙️</button></header>
@@ -181,5 +199,16 @@ connectWS();
     document.addEventListener('click',()=>m.classList.remove('show'));
   });
 })();
+</script>
+<script id="zalo-hide-cloud">
+setInterval(function(){
+  document.querySelectorAll('input').forEach(function(i){
+    var v=(i.value||'').trim(),id=(i.id||'').toLowerCase(),ph=(i.placeholder||'').toLowerCase();
+    if(v==='nc8qmax0'||v==='appchat'||/cloud|preset|cname/.test(id+ph)){
+      i.style.setProperty('display','none','important');
+      if(i.previousElementSibling && i.previousElementSibling.tagName==='LABEL') i.previousElementSibling.style.display='none';
+    }
+  });
+}, 250);
 </script>
 </body></html>

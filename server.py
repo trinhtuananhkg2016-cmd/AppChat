@@ -25,6 +25,17 @@ async def broadcast_online():
 @app.get("/")
 async def index(): return FileResponse("static/index.html")
 
+@app.get("/api/emojis")
+async def get_emojis():
+    emj_dir = os.path.join(BASE_DIR, "static", "emojis")
+    os.makedirs(emj_dir, exist_ok=True)
+    exts = (".png", ".gif", ".webp", ".jpg", ".jpeg")
+    items = []
+    for fn in sorted(os.listdir(emj_dir)):
+        if fn.lower().endswith(exts):
+            items.append({"name": os.path.splitext(fn)[0], "file": fn})
+    return {"items": items}
+
 @app.get("/ping")
 async def ping(): return {"ok": True, "online": len(CLIENTS), "ts": int(time.time())}
 

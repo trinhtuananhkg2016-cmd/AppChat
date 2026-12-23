@@ -1,4 +1,4 @@
-﻿import ast, ctypes, json, os, re, socket, sys, threading, time
+import ast, ctypes, json, os, re, socket, sys, threading, time
 from datetime import datetime
 
 base = r"D:\AppChat"
@@ -138,6 +138,7 @@ if srv_mod and not loi:
                     page.locator("#emjBox span").first.click(timeout=2000)
                     if not page.input_value("#inp"):
                         loi.append("[GIA LAP THAT 5 - EMOJI] Bam chon Emoji nhung khong nhay vao o chat!")
+                    page.locator(".emj-tab").nth(1).click(timeout=2000)
             except Exception as e:
                 loi.append(f"[GIA LAP THAT 5 - EMOJI] Loi thao tac Emoji: {str(e).splitlines()[0]}")
 

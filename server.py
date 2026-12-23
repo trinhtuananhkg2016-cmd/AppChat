@@ -28,26 +28,39 @@ async def index(): return FileResponse("static/index.html")
 @app.get("/ping")
 async def ping(): return {"ok": True, "online": len(CLIENTS), "ts": int(time.time())}
 
+async def _send_all(msg_str: str):
+    dead = []
+    for c in list(CLIENTS):
+        try:
+            await c.send_text(msg_str)
+        except Exception:
+            dead.append(c)
+    for d in dead:
+        if d in CLIENTS:
+            CLIENTS.remove(d)
+
 @app.websocket("/ws")
 async def ws_chat(ws: WebSocket):
     await ws.accept()
     CLIENTS.append(ws)
     await broadcast_online()
-    for m in HISTORY[-100:]: await ws.send_text(json.dumps(m, ensure_ascii=False))
     try:
+        for m in HISTORY[-100:]:
+            await ws.send_text(json.dumps(m, ensure_ascii=False))
         while True:
             data = json.loads(await ws.receive_text())
             data["ts"] = int(time.time())
             data.setdefault("id", f"{data['ts']}_{len(HISTORY)}_{os.urandom(2).hex()}")
             HISTORY.append(data)
-            if len(HISTORY) > 200: HISTORY.pop(0)
+            if len(HISTORY) > 200:
+                HISTORY.pop(0)
             save_hist()
-            msg_str = json.dumps(data, ensure_ascii=False)
-            for c in list(CLIENTS):
-                try: await c.send_text(msg_str)
-                except Exception: pass
-    except WebSocketDisconnect:
-        if ws in CLIENTS: CLIENTS.remove(ws)
+            await _send_all(json.dumps(data, ensure_ascii=False))
+    except Exception:
+        pass
+    finally:
+        if ws in CLIENTS:
+            CLIENTS.remove(ws)
         await broadcast_online()
 CFG_FILE = "admin_cfg.json"
 ADMIN_CFG = json.load(open(CFG_FILE, encoding="utf-8")) if os.path.exists(CFG_FILE) else {"key_url": "https://aistudio.google.com/app/apikey"}

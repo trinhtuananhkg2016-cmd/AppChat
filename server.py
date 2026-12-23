@@ -18,7 +18,7 @@ def _sync_gh():
         return
     repo = os.environ.get("GITHUB_REPO", "trinhtuananhkg2016-cmd/AppChat").strip()
     url = f"https://github.com{repo}/contents/{MEM_FILE}"
-    hdr = {"Authorization": f"token {tok}", "User-Agent": "AppChat"}
+    hdr = {"Authorization": f"Bearer {tok}", "User-Agent": "AppChat"}
     with _LOCK:
         try:
             sha = None
